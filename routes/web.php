@@ -67,6 +67,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/kost/{id}/setuju', [AdminController::class, 'setujuKost'])->name('kost.setuju');
     Route::post('/kost/{id}/kembalikan', [AdminController::class, 'kembalikanKost'])->name('kost.kembalikan');
     Route::get('/kosts', [AdminController::class, 'kostList'])->name('kosts');
+    Route::get('/kost/{id}', [AdminController::class, 'kostDetail'])->name('kost.detail');
     Route::post('/kost/{id}/toggle-tayang', [AdminController::class, 'toggleStatusTayang'])->name('kost.toggle_tayang');
     Route::get('/pengguna', [AdminController::class, 'penggunaList'])->name('pengguna');
     Route::post('/pengguna/{id}/toggle-status', [AdminController::class, 'toggleStatusAkun'])->name('pengguna.toggle_status');

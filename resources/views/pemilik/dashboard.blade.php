@@ -20,24 +20,24 @@
     </a>
 </div>
 
-<!-- 4 Stat Cards -->
+<!-- 4 Clickable Stat Cards -->
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-7">
-    <div class="bg-white rounded-2xl border border-cream-200 p-5">
+    <a href="{{ route('pemilik.kosts') }}" class="block bg-white rounded-2xl border border-cream-200 p-5 hover:border-earth-600 hover:shadow-sm transition">
         <div class="text-3xl font-bold text-stone-900">{{ $kosts->count() }}</div>
-        <div class="text-xs text-stone-500 mt-1">Total kost dimiliki</div>
-    </div>
-    <div class="bg-white rounded-2xl border border-cream-200 p-5">
+        <div class="text-xs text-stone-500 mt-1">Total kost dimiliki &rarr;</div>
+    </a>
+    <a href="{{ route('pemilik.kamar') }}" class="block bg-white rounded-2xl border border-cream-200 p-5 hover:border-earth-600 hover:shadow-sm transition">
         <div class="text-3xl font-bold text-stone-900">{{ $kosts->sum(fn($k) => $k->kamars->sum('jumlah_kamar')) }}</div>
-        <div class="text-xs text-stone-500 mt-1">Total kamar</div>
-    </div>
-    <div class="bg-white rounded-2xl border border-cream-200 p-5">
+        <div class="text-xs text-stone-500 mt-1">Total kamar &rarr;</div>
+    </a>
+    <a href="{{ route('pemilik.kamar') }}" class="block bg-white rounded-2xl border border-cream-200 p-5 hover:border-earth-600 hover:shadow-sm transition">
         <div class="text-3xl font-bold text-stone-900">{{ $totalKamarTersedia }}</div>
-        <div class="text-xs text-stone-500 mt-1">Kamar tersedia</div>
-    </div>
-    <div class="bg-earth-700 text-white rounded-2xl p-5">
+        <div class="text-xs text-stone-500 mt-1">Kamar tersedia &rarr;</div>
+    </a>
+    <a href="{{ route('pemilik.bookings') }}" class="block bg-earth-700 text-white rounded-2xl p-5 hover:bg-earth-800 hover:shadow-sm transition">
         <div class="text-3xl font-bold">{{ $bookingMasukCount }}</div>
-        <div class="text-xs text-cream-200 mt-1">Booking menunggu konfirmasi</div>
-    </div>
+        <div class="text-xs text-cream-200 mt-1">Booking menunggu konfirmasi &rarr;</div>
+    </a>
 </div>
 
 <!-- Data Kost Table -->

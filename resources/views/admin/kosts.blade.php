@@ -53,7 +53,7 @@
                         </form>
                     </td>
                     <td class="px-6 py-4 text-right">
-                        <a href="{{ route('kost.show', $kost->id_kost) }}" target="_blank"
+                        <a href="{{ route('admin.kost.detail', $kost->id_kost) }}"
                            class="inline-block px-3.5 py-1.5 rounded-lg border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-100">
                             Detail
                         </a>

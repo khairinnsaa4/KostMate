@@ -21,18 +21,18 @@
 </div>
 
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
-    <div class="bg-white rounded-2xl border border-cream-200 p-5">
+    <a href="{{ route('mahasiswa.bookings') }}" class="block bg-white rounded-2xl border border-cream-200 p-5 hover:border-earth-600 hover:shadow-sm transition">
         <div class="text-3xl font-bold text-stone-900">{{ $stats['total'] }}</div>
-        <div class="text-xs text-stone-500 mt-1">Total booking</div>
-    </div>
-    <div class="bg-earth-700 text-white rounded-2xl p-5">
+        <div class="text-xs text-stone-500 mt-1">Total booking &rarr;</div>
+    </a>
+    <a href="{{ route('mahasiswa.bookings') }}" class="block bg-earth-700 text-white rounded-2xl p-5 hover:bg-earth-800 hover:shadow-sm transition">
         <div class="text-3xl font-bold">{{ $stats['menunggu'] }}</div>
-        <div class="text-xs text-cream-200 mt-1">Menunggu konfirmasi</div>
-    </div>
-    <div class="bg-white rounded-2xl border border-cream-200 p-5">
+        <div class="text-xs text-cream-200 mt-1">Menunggu konfirmasi &rarr;</div>
+    </a>
+    <a href="{{ route('mahasiswa.bookings') }}" class="block bg-white rounded-2xl border border-cream-200 p-5 hover:border-earth-600 hover:shadow-sm transition">
         <div class="text-3xl font-bold text-stone-900">{{ $stats['dikonfirmasi'] }}</div>
-        <div class="text-xs text-stone-500 mt-1">Dikonfirmasi</div>
-    </div>
+        <div class="text-xs text-stone-500 mt-1">Dikonfirmasi &rarr;</div>
+    </a>
 </div>
 
 <div class="bg-white rounded-2xl border border-cream-200 overflow-hidden">

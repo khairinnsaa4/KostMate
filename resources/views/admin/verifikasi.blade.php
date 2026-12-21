@@ -16,7 +16,7 @@
 </div>
 
 @if($antrean->isEmpty())
-    <div class="bg-white rounded-2xl border border-cream-200 p-10 text-center text-stone-400 text-sm">
+    <div class="bg-white rounded-2xl border border-cream-200 p-12 text-center text-stone-400 text-sm">
         Tidak ada kost yang menunggu verifikasi saat ini.
     </div>
 @else
@@ -53,42 +53,40 @@
                     <div class="grid grid-cols-3 gap-3 mb-6">
                         @foreach($selected->fotos->take(3) as $foto)
                             <div class="h-28 rounded-xl overflow-hidden bg-cream-100 border border-cream-200">
-                                <img src="{{ $foto->url }}" class="w-full h-full object-cover">
+                                <img src="{{ $foto->url }}" class="w-full h-full object-cover" alt="{{ $selected->nama_kost }}">
                             </div>
                         @endforeach
                     </div>
                 @endif
 
                 <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-3">DAFTAR PEMERIKSAAN</div>
+                @php
+                    $checks = [
+                        ['label' => 'Identitas kost', 'val' => $selected->nama_kost . ' · ' . $selected->tipe_kost, 'ok' => true],
+                        ['label' => 'Alamat', 'val' => $selected->alamat . ', ' . $selected->kecamatan, 'ok' => (bool)$selected->alamat],
+                        ['label' => 'Aturan kost', 'val' => $selected->aturan ? 'Tersedia' : 'Belum diisi', 'ok' => (bool)$selected->aturan],
+                        ['label' => 'Foto', 'val' => $selected->fotos->count() . ' foto', 'ok' => $selected->fotos->count() > 0],
+                        ['label' => 'Kamar', 'val' => $selected->kamars->count() . ' tipe kamar', 'ok' => $selected->kamars->count() > 0],
+                        ['label' => 'Fasilitas', 'val' => $selected->fasilitas->count() . ' fasilitas', 'ok' => $selected->fasilitas->count() > 0],
+                    ];
+                @endphp
                 <div class="divide-y divide-cream-100 text-xs mb-6">
-                    <div class="py-2.5 flex justify-between">
-                        <span class="font-medium text-stone-700">Identitas kost</span>
-                        <span class="text-stone-500">{{ $selected->nama_kost }} &middot; {{ $selected->tipe_kost }}</span>
-                    </div>
-                    <div class="py-2.5 flex justify-between">
-                        <span class="font-medium text-stone-700">Alamat</span>
-                        <span class="text-stone-500">{{ $selected->alamat }}, {{ $selected->kecamatan }}</span>
-                    </div>
-                    <div class="py-2.5 flex justify-between">
-                        <span class="font-medium text-stone-700">Aturan kost</span>
-                        <span class="text-stone-500">{{ $selected->aturan ? 'Tersedia' : 'Belum diisi' }}</span>
-                    </div>
-                    <div class="py-2.5 flex justify-between">
-                        <span class="font-medium text-stone-700">Foto</span>
-                        <span class="text-stone-500">{{ $selected->fotos->count() }} foto</span>
-                    </div>
-                    <div class="py-2.5 flex justify-between">
-                        <span class="font-medium text-stone-700">Kamar</span>
-                        <span class="text-stone-500">{{ $selected->kamars->count() }} tipe kamar</span>
-                    </div>
-                    <div class="py-2.5 flex justify-between">
-                        <span class="font-medium text-stone-700">Fasilitas</span>
-                        <span class="text-stone-500">{{ $selected->fasilitas->count() }} fasilitas</span>
-                    </div>
-                    <div class="py-2.5 flex justify-between">
-                        <span class="font-medium text-stone-700">Tautan Google Maps</span>
+                    @foreach($checks as $c)
+                        <div class="py-2.5 flex items-center justify-between gap-4">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-4 h-4 rounded {{ $c['ok'] ? 'bg-earth-600 text-white' : 'bg-stone-200 text-stone-400' }} flex items-center justify-center text-[10px] shrink-0">&#10003;</span>
+                                <span class="font-medium text-stone-700">{{ $c['label'] }}</span>
+                            </div>
+                            <span class="text-stone-500 text-right">{{ $c['val'] }}</span>
+                        </div>
+                    @endforeach
+                    <div class="py-2.5 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-4 h-4 rounded {{ $selected->link_google_maps ? 'bg-earth-600 text-white' : 'bg-stone-200 text-stone-400' }} flex items-center justify-center text-[10px] shrink-0">&#10003;</span>
+                            <span class="font-medium text-stone-700">Tautan Google Maps</span>
+                        </div>
                         @if($selected->link_google_maps)
-                            <a href="{{ $selected->link_google_maps }}" target="_blank" class="text-earth-700 font-semibold hover:underline">Valid (Buka)</a>
+                            <a href="{{ $selected->link_google_maps }}" target="_blank" class="text-earth-700 font-semibold hover:underline">Valid</a>
                         @else
                             <span class="text-red-500">Tidak tersedia</span>
                         @endif
@@ -96,23 +94,51 @@
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-4 border-t border-cream-200">
-                    <form action="{{ route('admin.kost.kembalikan', $selected->id_kost) }}" method="POST" class="flex gap-2">
-                        @csrf
-                        <input type="text" name="catatan_admin" placeholder="Catatan perbaikan..." required
-                            class="px-3 py-2 rounded-xl border border-cream-200 text-xs w-48">
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-red-50 text-red-700 border border-red-200 text-xs font-semibold hover:bg-red-100">
-                            Kembalikan untuk Perbaikan
-                        </button>
-                    </form>
+                    <button type="button" onclick="openKembalikanModal()"
+                        class="px-5 py-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 transition">
+                        Kembalikan untuk Perbaikan
+                    </button>
 
                     <form action="{{ route('admin.kost.setuju', $selected->id_kost) }}" method="POST">
                         @csrf
-                        <button type="submit" class="w-full px-5 py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700">
+                        <button type="submit" class="w-full px-6 py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
                             &#10003; Setujui
                         </button>
                     </form>
                 </div>
             </div>
+
+            <!-- Modal Kembalikan untuk Perbaikan -->
+            <div id="kembalikanModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+                <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+                    <h3 class="font-serif text-xl font-bold text-stone-900">Kembalikan untuk Perbaikan</h3>
+                    <p class="text-xs text-stone-500 mt-1 mb-4">Tuliskan catatan perbaikan agar pemilik dapat melengkapi data {{ $selected->nama_kost }}.</p>
+
+                    <form action="{{ route('admin.kost.kembalikan', $selected->id_kost) }}" method="POST">
+                        @csrf
+                        <textarea name="catatan_admin" rows="4" required placeholder="Contoh: Mohon perbarui foto kamar dan tambahkan tautan Google Maps yang valid."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-earth-600/30 focus:border-earth-600 mb-4"></textarea>
+
+                        <div class="flex justify-end gap-2.5">
+                            <button type="button" onclick="closeKembalikanModal()" class="px-4 py-2 rounded-xl border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-50">Batal</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-red-700 text-white text-xs font-semibold hover:bg-red-800">Kirim Catatan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <script>
+                function openKembalikanModal() {
+                    const m = document.getElementById('kembalikanModal');
+                    m.classList.remove('hidden');
+                    m.classList.add('flex');
+                }
+                function closeKembalikanModal() {
+                    const m = document.getElementById('kembalikanModal');
+                    m.classList.add('hidden');
+                    m.classList.remove('flex');
+                }
+            </script>
         @endif
     </div>
 @endif

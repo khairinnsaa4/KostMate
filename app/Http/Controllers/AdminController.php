@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
-    public function dashboard()
+    public function dashboard(Request $request)
     {
         $stats = [
             'total_pengguna' => Pengguna::count(),
@@ -20,13 +20,18 @@ class AdminController extends Controller
             'perlu_perbaikan' => Kost::where('status_verifikasi', 'Perlu Perbaikan')->count(),
         ];
 
+        $activeStatus = $request->get('status', 'Menunggu Verifikasi');
+        if (!in_array($activeStatus, ['Menunggu Verifikasi', 'Terverifikasi', 'Perlu Perbaikan'])) {
+            $activeStatus = 'Menunggu Verifikasi';
+        }
+
         $antreanVerifikasi = Kost::with(['pemilik'])
-            ->where('status_verifikasi', 'Menunggu Verifikasi')
+            ->where('status_verifikasi', $activeStatus)
             ->latest()
-            ->take(5)
+            ->take(10)
             ->get();
 
-        return view('admin.dashboard', compact('stats', 'antreanVerifikasi'));
+        return view('admin.dashboard', compact('stats', 'antreanVerifikasi', 'activeStatus'));
     }
 
     public function verifikasi(Request $request)
@@ -83,6 +88,12 @@ class AdminController extends Controller
 
         $kosts = $query->get();
         return view('admin.kosts', compact('kosts'));
+    }
+
+    public function kostDetail($id)
+    {
+        $kost = Kost::with(['pemilik', 'fotos', 'kamars', 'fasilitas'])->findOrFail($id);
+        return view('admin.kost-detail', compact('kost'));
     }
 
     public function toggleStatusTayang($id)
