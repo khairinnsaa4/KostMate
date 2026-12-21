@@ -1,0 +1,303 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Booking;
+use App\Models\Fasilitas;
+use App\Models\Foto;
+use App\Models\Kamar;
+use App\Models\Kost;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+
+class PemilikController extends Controller
+{
+    public function dashboard()
+    {
+        $pemilikId = auth()->id();
+        $kosts = Kost::with(['kamars', 'fotos'])
+            ->where('id_pemilik', $pemilikId)
+            ->latest()
+            ->get();
+
+        $bookingMasukCount = Booking::whereHas('kamar.kost', fn ($q) => $q->where('id_pemilik', $pemilikId))
+            ->where('status_booking', 'Menunggu Konfirmasi')
+            ->count();
+
+        $totalKamarTersedia = $kosts->sum(fn ($k) => $k->kamars->sum('jumlah_tersedia'));
+
+        return view('pemilik.dashboard', compact('kosts', 'bookingMasukCount', 'totalKamarTersedia'));
+    }
+
+    public function kostList()
+    {
+        $kosts = Kost::with(['kamars', 'fotos'])->where('id_pemilik', auth()->id())->latest()->get();
+        return view('pemilik.kosts', compact('kosts'));
+    }
+
+    public function fotoList()
+    {
+        $kosts = Kost::with('fotos')->where('id_pemilik', auth()->id())->latest()->get();
+        return view('pemilik.fotos', compact('kosts'));
+    }
+
+    public function kamarList()
+    {
+        $kosts = Kost::with('kamars.fasilitas')->where('id_pemilik', auth()->id())->latest()->get();
+        return view('pemilik.kamar', compact('kosts'));
+    }
+
+    public function profil()
+    {
+        return view('pemilik.profil', ['user' => auth()->user()]);
+    }
+
+    public function updateProfil(Request $request)
+    {
+        $data = $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+            'no_hp' => ['required', 'string', 'max:30'],
+        ]);
+        auth()->user()->update($data);
+        return back()->with('success', 'Profil berhasil diperbarui.');
+    }
+
+    public function createKost()
+    {
+        $fasilitasList = Fasilitas::orderBy('nama_fasilitas')->get();
+        return view('pemilik.kost_form', ['kost' => null, 'fasilitasList' => $fasilitasList]);
+    }
+
+    public function storeKost(Request $request)
+    {
+        $data = $request->validate([
+            'nama_kost' => ['required', 'string', 'max:255'],
+            'alamat' => ['required', 'string', 'max:255'],
+            'kecamatan' => ['required', 'string', 'max:100'],
+            'deskripsi' => ['required', 'string'],
+            'tipe_kost' => ['required', 'in:Putra,Putri,Campur'],
+            'aturan' => ['nullable', 'string'],
+            'no_whatsapp' => ['required', 'string', 'max:30'],
+            'link_google_maps' => ['nullable', 'url', 'max:500'],
+            'fasilitas' => ['nullable', 'array'],
+        ]);
+
+        $kost = Kost::create([
+            'id_pemilik' => auth()->id(),
+            'nama_kost' => $data['nama_kost'],
+            'alamat' => $data['alamat'],
+            'kecamatan' => $data['kecamatan'],
+            'deskripsi' => $data['deskripsi'],
+            'tipe_kost' => $data['tipe_kost'],
+            'aturan' => $data['aturan'] ?? null,
+            'no_whatsapp' => $data['no_whatsapp'],
+            'link_google_maps' => $data['link_google_maps'] ?? null,
+            'status_verifikasi' => 'Menunggu Verifikasi',
+            'status_tayang' => 'Nonaktif',
+        ]);
+
+        if (!empty($data['fasilitas'])) {
+            $kost->fasilitas()->sync($data['fasilitas']);
+        }
+
+        return redirect()->route('pemilik.kost.edit', $kost->id_kost)
+            ->with('success', 'Data kost berhasil disimpan (Menunggu Verifikasi). Silakan tambahkan kamar & foto.');
+    }
+
+    public function editKost($id)
+    {
+        $kost = Kost::with(['kamars.fasilitas', 'fotos', 'fasilitas'])
+            ->where('id_pemilik', auth()->id())
+            ->findOrFail($id);
+        $fasilitasList = Fasilitas::orderBy('nama_fasilitas')->get();
+
+        return view('pemilik.kost_form', compact('kost', 'fasilitasList'));
+    }
+
+    public function updateKost(Request $request, $id)
+    {
+        $kost = Kost::where('id_pemilik', auth()->id())->findOrFail($id);
+
+        $data = $request->validate([
+            'nama_kost' => ['required', 'string', 'max:255'],
+            'alamat' => ['required', 'string', 'max:255'],
+            'kecamatan' => ['required', 'string', 'max:100'],
+            'deskripsi' => ['required', 'string'],
+            'tipe_kost' => ['required', 'in:Putra,Putri,Campur'],
+            'aturan' => ['nullable', 'string'],
+            'no_whatsapp' => ['required', 'string', 'max:30'],
+            'link_google_maps' => ['nullable', 'url', 'max:500'],
+            'fasilitas' => ['nullable', 'array'],
+        ]);
+
+        $kost->update([
+            'nama_kost' => $data['nama_kost'],
+            'alamat' => $data['alamat'],
+            'kecamatan' => $data['kecamatan'],
+            'deskripsi' => $data['deskripsi'],
+            'tipe_kost' => $data['tipe_kost'],
+            'aturan' => $data['aturan'] ?? null,
+            'no_whatsapp' => $data['no_whatsapp'],
+            'link_google_maps' => $data['link_google_maps'] ?? null,
+            'status_verifikasi' => $kost->status_verifikasi === 'Perlu Perbaikan' ? 'Menunggu Verifikasi' : $kost->status_verifikasi,
+        ]);
+
+        $kost->fasilitas()->sync($data['fasilitas'] ?? []);
+
+        return back()->with('success', 'Data kost berhasil diperbarui.');
+    }
+
+    public function toggleTayang($id)
+    {
+        $kost = Kost::where('id_pemilik', auth()->id())->findOrFail($id);
+        if ($kost->status_verifikasi !== 'Terverifikasi') {
+            return back()->withErrors(['kost' => 'Kost belum terverifikasi oleh Admin.']);
+        }
+        $kost->update([
+            'status_tayang' => $kost->status_tayang === 'Tayang' ? 'Nonaktif' : 'Tayang',
+        ]);
+
+        return back()->with('success', 'Status tayang kost diperbarui.');
+    }
+
+    public function storeKamar(Request $request, $id_kost)
+    {
+        $kost = Kost::where('id_pemilik', auth()->id())->findOrFail($id_kost);
+
+        $data = $request->validate([
+            'tipe_kamar' => ['required', 'string', 'max:255'],
+            'harga_sewa' => ['required', 'numeric', 'min:0'],
+            'jumlah_kamar' => ['required', 'integer', 'min:1'],
+            'jumlah_tersedia' => ['required', 'integer', 'min:0', 'lte:jumlah_kamar'],
+            'fasilitas' => ['nullable', 'array'],
+        ]);
+
+        $kamar = Kamar::create([
+            'id_kost' => $kost->id_kost,
+            'tipe_kamar' => $data['tipe_kamar'],
+            'harga_sewa' => $data['harga_sewa'],
+            'jumlah_kamar' => $data['jumlah_kamar'],
+            'jumlah_tersedia' => $data['jumlah_tersedia'],
+            'waktu_pembaruan' => now(),
+        ]);
+
+        if (!empty($data['fasilitas'])) {
+            $kamar->fasilitas()->sync($data['fasilitas']);
+        }
+
+        return back()->with('success', 'Kamar berhasil ditambahkan.');
+    }
+
+    public function updateKamar(Request $request, $id_kamar)
+    {
+        $kamar = Kamar::whereHas('kost', fn ($q) => $q->where('id_pemilik', auth()->id()))
+            ->findOrFail($id_kamar);
+
+        $data = $request->validate([
+            'jumlah_tersedia' => ['required', 'integer', 'min:0', 'lte:jumlah_kamar'],
+            'harga_sewa' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        $kamar->update([
+            'jumlah_tersedia' => $data['jumlah_tersedia'],
+            'harga_sewa' => $data['harga_sewa'],
+            'waktu_pembaruan' => now(),
+        ]);
+
+        return back()->with('success', 'Ketersediaan & harga kamar diperbarui.');
+    }
+
+    public function destroyKamar($id_kamar)
+    {
+        $kamar = Kamar::whereHas('kost', fn ($q) => $q->where('id_pemilik', auth()->id()))
+            ->findOrFail($id_kamar);
+        $kamar->delete();
+
+        return back()->with('success', 'Kamar berhasil dihapus.');
+    }
+
+    public function storeFoto(Request $request, $id_kost)
+    {
+        $kost = Kost::where('id_pemilik', auth()->id())->findOrFail($id_kost);
+
+        $data = $request->validate([
+            'foto' => ['required', 'image', 'max:4096'],
+            'jenis_foto' => ['required', 'in:utama,kost,kamar'],
+            'keterangan' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $path = $request->file('foto')->store('kost_photos', 'public');
+
+        Foto::create([
+            'id_kost' => $kost->id_kost,
+            'jenis_foto' => $data['jenis_foto'],
+            'nama_file' => $path,
+            'keterangan' => $data['keterangan'] ?? null,
+        ]);
+
+        return back()->with('success', 'Foto berhasil diunggah.');
+    }
+
+    public function destroyFoto($id_foto)
+    {
+        $foto = Foto::whereHas('kost', fn ($q) => $q->where('id_pemilik', auth()->id()))
+            ->findOrFail($id_foto);
+
+        if (!str_starts_with($foto->nama_file, 'http')) {
+            Storage::disk('public')->delete($foto->nama_file);
+        }
+        $foto->delete();
+
+        return back()->with('success', 'Foto berhasil dihapus.');
+    }
+
+    public function bookings()
+    {
+        $bookings = Booking::with(['kamar.kost', 'mahasiswa'])
+            ->whereHas('kamar.kost', fn ($q) => $q->where('id_pemilik', auth()->id()))
+            ->orderByDesc('waktu_booking')
+            ->get();
+
+        return view('pemilik.bookings', compact('bookings'));
+    }
+
+    public function terimaBooking($id)
+    {
+        return DB::transaction(function () use ($id) {
+            $booking = Booking::whereHas('kamar.kost', fn ($q) => $q->where('id_pemilik', auth()->id()))
+                ->lockForUpdate()
+                ->findOrFail($id);
+
+            if ($booking->status_booking !== 'Menunggu Konfirmasi') {
+                return back()->withErrors(['booking' => 'Booking sudah diproses sebelumnya.']);
+            }
+
+            $kamar = Kamar::where('id_kamar', $booking->id_kamar)->lockForUpdate()->first();
+
+            if (!$kamar || $kamar->jumlah_tersedia <= 0) {
+                return back()->withErrors(['booking' => 'Gagal menerima booking: stok kamar sudah habis (0).']);
+            }
+
+            $kamar->decrement('jumlah_tersedia');
+            $kamar->update(['waktu_pembaruan' => now()]);
+            $booking->update(['status_booking' => 'Dikonfirmasi']);
+
+            return back()->with('success', 'Booking diterima! Stok kamar tersedia berkurang 1.');
+        });
+    }
+
+    public function tolakBooking($id)
+    {
+        $booking = Booking::whereHas('kamar.kost', fn ($q) => $q->where('id_pemilik', auth()->id()))
+            ->findOrFail($id);
+
+        if ($booking->status_booking !== 'Menunggu Konfirmasi') {
+            return back()->withErrors(['booking' => 'Booking sudah diproses sebelumnya.']);
+        }
+
+        $booking->update(['status_booking' => 'Ditolak']);
+
+        return back()->with('success', 'Booking ditolak. Stok kamar tidak berubah.');
+    }
+}
