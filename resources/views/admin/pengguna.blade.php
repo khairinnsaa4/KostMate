@@ -10,9 +10,15 @@
 @endsection
 
 @section('content')
-<div class="mb-7">
-    <h1 class="font-serif text-3xl font-bold text-stone-900">Kelola Pengguna</h1>
-    <p class="text-sm text-stone-500 mt-1">Lihat dan kelola akun mahasiswa dan pemilik kost.</p>
+<div class="mb-7 flex flex-wrap items-center justify-between gap-4">
+    <div>
+        <h1 class="font-serif text-3xl font-bold text-stone-900">Kelola Pengguna</h1>
+        <p class="text-sm text-stone-500 mt-1">Lihat dan kelola akun mahasiswa dan pemilik kost.</p>
+    </div>
+    <button type="button" onclick="openAddPemilikModal()"
+        class="px-5 py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition shadow-sm">
+        + Tambah Pemilik Kost
+    </button>
 </div>
 
 <!-- Search & Filter Bar -->
@@ -144,6 +150,46 @@
             @endforelse
         </tbody>
     </table>
+</div>
+
+<!-- Modal Tambah Pemilik Kost -->
+<div id="addPemilikModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-7 shadow-xl">
+        <div class="flex items-center justify-between mb-1">
+            <h3 class="font-serif text-xl font-bold text-stone-900">Daftarkan Pemilik Kost</h3>
+            <button type="button" onclick="closeModals()" class="w-8 h-8 rounded-full border border-cream-200 text-stone-500 hover:bg-cream-100 flex items-center justify-center">&times;</button>
+        </div>
+        <p class="text-xs text-stone-500 mb-5">Buat akun baru untuk pemilik kost agar langsung dapat login.</p>
+
+        <form action="{{ route('admin.pengguna.store_pemilik') }}" method="POST" class="space-y-3.5 text-xs">
+            @csrf
+            <div>
+                <label class="block font-semibold text-stone-700 mb-1">Nama lengkap</label>
+                <input type="text" name="nama" value="{{ old('nama') }}" placeholder="Budi Santoso" required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-cream-200 bg-white focus:outline-none focus:ring-2 focus:ring-earth-600">
+            </div>
+            <div>
+                <label class="block font-semibold text-stone-700 mb-1">Email</label>
+                <input type="email" name="email" value="{{ old('email') }}" placeholder="pemilik@email.com" required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-cream-200 bg-white focus:outline-none focus:ring-2 focus:ring-earth-600">
+            </div>
+            <div>
+                <label class="block font-semibold text-stone-700 mb-1">Nomor HP / WhatsApp</label>
+                <input type="text" name="no_hp" value="{{ old('no_hp') }}" placeholder="081234567890" required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-cream-200 bg-white focus:outline-none focus:ring-2 focus:ring-earth-600">
+            </div>
+            <div>
+                <label class="block font-semibold text-stone-700 mb-1">Password awal</label>
+                <input type="password" name="password" placeholder="Minimal 6 karakter" minlength="6" required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-cream-200 bg-white focus:outline-none focus:ring-2 focus:ring-earth-600">
+            </div>
+
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closeModals()" class="px-5 py-2.5 rounded-xl border border-cream-200 font-semibold text-stone-700 hover:bg-cream-50">Batal</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-earth-600 text-white font-semibold hover:bg-earth-700">Simpan Akun</button>
+            </div>
+        </form>
+    </div>
 </div>
 
 <!-- Drawer Detail Pengguna (O3-Detail-Pengguna) -->
@@ -282,11 +328,18 @@
     let currentUserNama = '';
 
     function closeModals() {
-        ['detailModal', 'statusModal', 'confirmModal'].forEach(id => {
+        ['detailModal', 'statusModal', 'confirmModal', 'addPemilikModal'].forEach(id => {
             const el = document.getElementById(id);
             el.classList.add('hidden');
             el.classList.remove('flex');
         });
+    }
+
+    function openAddPemilikModal() {
+        closeModals();
+        const modal = document.getElementById('addPemilikModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
     }
 
     function openDetailModal(user) {

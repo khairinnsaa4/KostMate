@@ -48,7 +48,7 @@
             <div class="hidden md:flex items-center gap-8 text-sm font-medium">
                 <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'text-earth-700 border-b-2 border-earth-600 pb-0.5 font-semibold' : 'text-stone-600 hover:text-earth-700' }} transition">Beranda</a>
                 <a href="{{ route('kost.cari') }}" class="{{ request()->routeIs('kost.cari') || request()->routeIs('kost.show') ? 'text-earth-700 border-b-2 border-earth-600 pb-0.5 font-semibold' : 'text-stone-600 hover:text-earth-700' }} transition">Cari Kost</a>
-                <a href="#tentang-kami" class="text-stone-600 hover:text-earth-700 transition">Tentang Kami</a>
+                <a href="{{ route('tentang') }}" class="{{ request()->routeIs('tentang') ? 'text-earth-700 border-b-2 border-earth-600 pb-0.5 font-semibold' : 'text-stone-600 hover:text-earth-700' }} transition">Tentang Kami</a>
             </div>
 
             <div class="flex items-center gap-2.5 text-sm font-medium">
@@ -124,8 +124,8 @@
                 <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-3">Jelajahi</h4>
                 <ul class="space-y-2 text-xs text-cream-200/80">
                     <li><a href="{{ route('home') }}" class="hover:text-white">Beranda</a></li>
-                    <li><a href="{{ route('home') }}" class="hover:text-white">Cari Kost</a></li>
-                    <li><a href="#tentang-kami" class="hover:text-white">Tentang Kami</a></li>
+                    <li><a href="{{ route('kost.cari') }}" class="hover:text-white">Cari Kost</a></li>
+                    <li><a href="{{ route('tentang') }}" class="hover:text-white">Tentang Kami</a></li>
                 </ul>
             </div>
             <div>
@@ -141,7 +141,7 @@
                 <ul class="space-y-2 text-xs text-cream-200/80">
                     <li>halo@kostmate.id</li>
                     <li>+62 812-0000-0000</li>
-                    <li>Malang, Jawa Timur</li>
+                    <li>Lhokseumawe, Aceh</li>
                 </ul>
             </div>
         </div>

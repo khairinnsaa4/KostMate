@@ -18,7 +18,7 @@
             <p class="text-sm text-stone-500 mt-1">Menampilkan {{ $kosts->count() }} kost sesuai pencarian kamu</p>
         </div>
 
-        <form action="{{ route('home') }}" method="GET" class="flex items-center gap-2 w-full md:w-auto">
+        <form action="{{ route('kost.cari') }}" method="GET" class="flex items-center gap-2 w-full md:w-auto">
             <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari lokasi atau kecamatan..."
                 class="w-full md:w-72 px-4 py-2.5 rounded-xl border border-cream-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-earth-600">
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-earth-600 text-white text-sm font-semibold hover:bg-earth-700 transition shrink-0">
@@ -33,7 +33,7 @@
         <aside class="bg-white rounded-2xl border border-cream-200 p-5">
             <h2 class="text-sm font-bold text-stone-800 pb-3 border-b border-cream-200 mb-4">Filter Pencarian</h2>
 
-            <form action="{{ route('home') }}" method="GET" class="space-y-5 text-xs">
+            <form action="{{ route('kost.cari') }}" method="GET" class="space-y-5 text-xs">
                 @if(request('q'))
                     <input type="hidden" name="q" value="{{ request('q') }}">
                 @endif
@@ -99,7 +99,7 @@
                     <button type="submit" class="w-full py-2.5 rounded-xl bg-earth-600 text-white font-semibold hover:bg-earth-700 transition">
                         Terapkan Filter
                     </button>
-                    <a href="{{ route('home') }}" class="block w-full text-center py-2.5 rounded-xl border border-cream-200 text-stone-700 font-semibold hover:bg-cream-100 transition">
+                    <a href="{{ route('kost.cari') }}" class="block w-full text-center py-2.5 rounded-xl border border-cream-200 text-stone-700 font-semibold hover:bg-cream-100 transition">
                         Reset Filter
                     </a>
                 </div>
@@ -110,7 +110,7 @@
         <div class="lg:col-span-3">
             <div class="flex items-center justify-between mb-5">
                 <span class="text-xs text-stone-500">Urutkan berdasarkan</span>
-                <form action="{{ route('home') }}" method="GET">
+                <form action="{{ route('kost.cari') }}" method="GET">
                     @foreach(request()->except('sort') as $k => $v)
                         @if(is_string($v))
                             <input type="hidden" name="{{ $k }}" value="{{ $v }}">

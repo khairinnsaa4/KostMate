@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [KostPublicController::class, 'beranda'])->name('home');
 Route::get('/cari-kost', [KostPublicController::class, 'index'])->name('kost.cari');
 Route::get('/kost/{id}', [KostPublicController::class, 'show'])->name('kost.show');
+Route::view('/tentang-kami', 'public.tentang')->name('tentang');
 
 // Auth
 Route::middleware('guest')->group(function () {
@@ -70,5 +71,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/kost/{id}', [AdminController::class, 'kostDetail'])->name('kost.detail');
     Route::post('/kost/{id}/toggle-tayang', [AdminController::class, 'toggleStatusTayang'])->name('kost.toggle_tayang');
     Route::get('/pengguna', [AdminController::class, 'penggunaList'])->name('pengguna');
+    Route::post('/pengguna/pemilik', [AdminController::class, 'storePemilik'])->name('pengguna.store_pemilik');
     Route::post('/pengguna/{id}/toggle-status', [AdminController::class, 'toggleStatusAkun'])->name('pengguna.toggle_status');
 });

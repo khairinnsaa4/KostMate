@@ -56,7 +56,6 @@ class AuthController extends Controller
             'nama' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:pengguna,email'],
             'no_hp' => ['required', 'string', 'max:30'],
-            'peran' => ['required', 'in:mahasiswa,pemilik'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ]);
 
@@ -64,16 +63,14 @@ class AuthController extends Controller
             'nama' => $data['nama'],
             'email' => $data['email'],
             'no_hp' => $data['no_hp'],
-            'peran' => $data['peran'],
+            'peran' => 'mahasiswa',
             'password_hash' => Hash::make($data['password']),
             'status_akun' => 'aktif',
         ]);
 
         Auth::login($user);
 
-        return $user->peran === 'pemilik'
-            ? redirect()->route('pemilik.dashboard')->with('success', 'Registrasi berhasil! Silakan tambah data kost Anda.')
-            : redirect()->route('home')->with('success', 'Selamat datang di KostMate!');
+        return redirect()->route('home')->with('success', 'Selamat datang di KostMate!');
     }
 
     public function logout(Request $request)

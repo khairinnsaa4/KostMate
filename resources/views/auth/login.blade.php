@@ -71,9 +71,35 @@
                 </button>
             </form>
 
-            <div class="mt-5 p-3.5 rounded-xl bg-cream-100 border border-cream-200 text-xs text-stone-600">
-                Demo: <strong>mahasiswa@kostmate.id</strong> &bull; <strong>pemilik@kostmate.id</strong> &bull; <strong>admin@kostmate.id</strong> (password: <code>password</code>)
+            <div class="mt-5 p-3.5 rounded-xl bg-cream-100 border border-cream-200">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-2">Pintasan Akun Demo (password: <code>password</code>)</p>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="fillDemo('mahasiswa@kostmate.id')"
+                        class="px-2.5 py-2 rounded-lg bg-white border border-cream-200 text-xs font-semibold text-stone-700 hover:border-earth-600 hover:text-earth-700 transition">
+                        Mahasiswa
+                    </button>
+                    <button type="button" onclick="fillDemo('pemilik@kostmate.id')"
+                        class="px-2.5 py-2 rounded-lg bg-white border border-cream-200 text-xs font-semibold text-stone-700 hover:border-earth-600 hover:text-earth-700 transition">
+                        Pemilik
+                    </button>
+                    <button type="button" onclick="fillDemo('admin@kostmate.id')"
+                        class="px-2.5 py-2 rounded-lg bg-white border border-cream-200 text-xs font-semibold text-stone-700 hover:border-earth-600 hover:text-earth-700 transition">
+                        Admin
+                    </button>
+                </div>
             </div>
+
+            <script>
+                function fillDemo(email) {
+                    const emailInput = document.querySelector('input[name="email"]');
+                    const passwordInput = document.querySelector('input[name="password"]');
+                    if (emailInput && passwordInput) {
+                        emailInput.value = email;
+                        passwordInput.value = 'password';
+                        passwordInput.focus();
+                    }
+                }
+            </script>
 
             <p class="text-center text-xs text-stone-500 mt-6">
                 Belum punya akun? <a href="{{ route('register') }}" class="text-earth-700 font-bold hover:underline">Daftar</a>

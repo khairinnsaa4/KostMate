@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Kost;
 use App\Models\Pengguna;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
@@ -134,6 +135,27 @@ class AdminController extends Controller
         $totalPengguna = Pengguna::count();
 
         return view('admin.pengguna', compact('penggunas', 'totalPengguna'));
+    }
+
+    public function storePemilik(Request $request)
+    {
+        $data = $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:pengguna,email'],
+            'no_hp' => ['required', 'string', 'max:30'],
+            'password' => ['required', 'string', 'min:6'],
+        ]);
+
+        Pengguna::create([
+            'nama' => $data['nama'],
+            'email' => $data['email'],
+            'no_hp' => $data['no_hp'],
+            'peran' => 'pemilik',
+            'password_hash' => Hash::make($data['password']),
+            'status_akun' => 'aktif',
+        ]);
+
+        return back()->with('success', "Akun pemilik kost '{$data['nama']}' berhasil didaftarkan.");
     }
 
     public function toggleStatusAkun($id)

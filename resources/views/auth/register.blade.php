@@ -42,7 +42,7 @@
         <div class="w-full max-w-md">
             <span class="text-[11px] font-bold uppercase tracking-widest text-earth-600">BUAT AKUN BARU</span>
             <h1 class="font-serif text-3xl font-bold text-stone-900 mt-1">Daftar ke KostMate</h1>
-            <p class="text-sm text-stone-500 mt-1 mb-6">Pilih peran dan lengkapi data dirimu.</p>
+            <p class="text-sm text-stone-500 mt-1 mb-6">Lengkapi data dirimu untuk mulai mencari dan booking kost.</p>
 
             @if($errors->any())
                 <div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-xs">
@@ -54,21 +54,6 @@
 
             <form action="{{ route('register.post') }}" method="POST" class="space-y-4">
                 @csrf
-                <div class="grid grid-cols-2 p-1 rounded-xl bg-cream-100 border border-cream-200">
-                    <label class="cursor-pointer">
-                        <input type="radio" name="peran" value="mahasiswa" class="peer sr-only" {{ old('peran', 'mahasiswa') === 'mahasiswa' ? 'checked' : '' }}>
-                        <span class="block text-center py-2 rounded-lg text-xs font-semibold text-stone-600 peer-checked:bg-white peer-checked:text-stone-900 peer-checked:shadow-sm transition">
-                            Mahasiswa
-                        </span>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="peran" value="pemilik" class="peer sr-only" {{ old('peran') === 'pemilik' ? 'checked' : '' }}>
-                        <span class="block text-center py-2 rounded-lg text-xs font-semibold text-stone-600 peer-checked:bg-white peer-checked:text-stone-900 peer-checked:shadow-sm transition">
-                            Pemilik Kost
-                        </span>
-                    </label>
-                </div>
-
                 <div>
                     <label class="block text-xs font-semibold text-stone-700 mb-1">Nama lengkap</label>
                     <input type="text" name="nama" value="{{ old('nama') }}" placeholder="Rina Putri" required

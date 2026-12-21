@@ -116,16 +116,27 @@
             <!-- Lokasi -->
             <div class="pt-4 border-t border-cream-200">
                 <h2 class="font-serif text-lg font-bold text-stone-900 mb-3">Lokasi</h2>
-                <div class="bg-white rounded-2xl border border-cream-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <strong class="text-sm text-stone-800 block">{{ $kost->alamat }}</strong>
-                        <span class="text-xs text-stone-500">Kec. {{ $kost->kecamatan }}</span>
+                <div class="bg-white rounded-2xl border border-cream-200 overflow-hidden">
+                    <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <strong class="text-sm text-stone-800 block">{{ $kost->alamat }}</strong>
+                            <span class="text-xs text-stone-500">Kec. {{ $kost->kecamatan }}, Kota Lhokseumawe</span>
+                        </div>
+                        @if($kost->link_google_maps)
+                            <a href="{{ $kost->link_google_maps }}" target="_blank" class="px-4 py-2 rounded-xl border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-100 transition">
+                                Buka Google Maps
+                            </a>
+                        @endif
                     </div>
-                    @if($kost->link_google_maps)
-                        <a href="{{ $kost->link_google_maps }}" target="_blank" class="px-4 py-2 rounded-xl border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-100 transition">
-                            Buka Google Maps
-                        </a>
-                    @endif
+                    <div class="w-full h-64 border-t border-cream-200 bg-cream-100">
+                        <iframe
+                            title="Peta lokasi {{ $kost->nama_kost }}"
+                            class="w-full h-full border-0"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            src="https://maps.google.com/maps?q={{ urlencode($kost->nama_kost . ' ' . $kost->alamat . ' Lhokseumawe') }}&output=embed">
+                        </iframe>
+                    </div>
                 </div>
             </div>
         </div>
