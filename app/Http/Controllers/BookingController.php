@@ -40,6 +40,18 @@ class BookingController extends Controller
         return view('mahasiswa.favorit', compact('favorits'));
     }
 
+    public function create($id_kamar)
+    {
+        $kamar = Kamar::with(['kost.fotos'])->findOrFail($id_kamar);
+
+        if (!$kamar->cekKetersediaan()) {
+            return redirect()->route('kost.show', $kamar->id_kost)
+                ->withErrors(['kamar' => 'Maaf, kamar ini sudah penuh.']);
+        }
+
+        return view('mahasiswa.booking_form', compact('kamar'));
+    }
+
     public function store(Request $request, $id_kamar)
     {
         $kamar = Kamar::with('kost')->findOrFail($id_kamar);

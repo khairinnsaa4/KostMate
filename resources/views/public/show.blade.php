@@ -92,37 +92,17 @@
                             </div>
 
                             @if($kamar->cekKetersediaan())
-                                <div class="mt-3 pt-3 border-t border-cream-100">
+                                <div class="mt-3 pt-3 border-t border-cream-100 flex justify-end">
                                     @auth
                                         @if(auth()->user()->isMahasiswa())
-                                            <form action="{{ route('mahasiswa.booking.store', $kamar->id_kamar) }}" method="POST" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
-                                                @csrf
-                                                <div>
-                                                    <label class="block text-[11px] text-stone-500 mb-1">Tanggal Masuk</label>
-                                                    <input type="date" name="tanggal_masuk" required min="{{ date('Y-m-d') }}" class="w-full px-2.5 py-1.5 rounded-lg border border-cream-200 text-xs">
-                                                </div>
-                                                <div>
-                                                    <label class="block text-[11px] text-stone-500 mb-1">Durasi</label>
-                                                    <select name="durasi_sewa" class="w-full px-2.5 py-1.5 rounded-lg border border-cream-200 text-xs bg-white">
-                                                        <option value="3 bulan">3 bulan</option>
-                                                        <option value="6 bulan">6 bulan</option>
-                                                        <option value="12 bulan">12 bulan</option>
-                                                    </select>
-                                                </div>
-                                                <div>
-                                                    <label class="block text-[11px] text-stone-500 mb-1">Nama Penyewa</label>
-                                                    <input type="text" name="nama_penyewa" value="{{ auth()->user()->nama }}" required class="w-full px-2.5 py-1.5 rounded-lg border border-cream-200 text-xs">
-                                                </div>
-                                                <input type="hidden" name="no_hp_penyewa" value="{{ auth()->user()->no_hp }}">
-                                                <button type="submit" class="py-2 px-4 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
-                                                    Pilih Kamar
-                                                </button>
-                                            </form>
+                                            <a href="{{ route('mahasiswa.booking.create', $kamar->id_kamar) }}" class="inline-block py-2 px-5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
+                                                Pilih Kamar
+                                            </a>
                                         @else
                                             <p class="text-xs text-stone-400">Masuk sebagai Mahasiswa untuk booking.</p>
                                         @endif
                                     @else
-                                        <a href="{{ route('login') }}" class="inline-block py-2 px-4 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
+                                        <a href="{{ route('login') }}" class="inline-block py-2 px-5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
                                             Pilih Kamar
                                         </a>
                                     @endauth
