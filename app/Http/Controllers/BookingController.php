@@ -8,6 +8,22 @@ use Illuminate\Http\Request;
 
 class BookingController extends Controller
 {
+    public function dashboard()
+    {
+        $bookings = Booking::with(['kamar.kost'])
+            ->where('id_mahasiswa', auth()->id())
+            ->orderByDesc('waktu_booking')
+            ->get();
+
+        $stats = [
+            'total' => $bookings->count(),
+            'menunggu' => $bookings->where('status_booking', 'Menunggu Konfirmasi')->count(),
+            'dikonfirmasi' => $bookings->where('status_booking', 'Dikonfirmasi')->count(),
+        ];
+
+        return view('mahasiswa.dashboard', compact('bookings', 'stats'));
+    }
+
     public function index()
     {
         $bookings = Booking::with(['kamar.kost.fotos'])

@@ -1,9 +1,16 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Profil Saya — KostMate')
+@section('breadcrumb')
+    Mahasiswa / <strong class="text-stone-800">Profil</strong>
+@endsection
+
+@section('sidebar')
+    @include('mahasiswa._sidebar')
+@endsection
 
 @section('content')
-<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+<div class="max-w-3xl">
     <div class="flex items-center justify-between mb-6">
         <div>
             <h1 class="font-serif text-3xl font-bold text-stone-900">Profil Akun</h1>

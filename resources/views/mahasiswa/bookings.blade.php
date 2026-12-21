@@ -1,11 +1,19 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Riwayat Booking — KostMate')
+@section('breadcrumb')
+    Mahasiswa / <strong class="text-stone-800">Riwayat Booking</strong>
+@endsection
+
+@section('sidebar')
+    @include('mahasiswa._sidebar')
+@endsection
 
 @section('content')
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <h1 class="text-2xl font-bold text-earth-800 mb-2">Riwayat &amp; Status Booking</h1>
-    <p class="text-sm text-stone-500 mb-6">Pantau status pengajuan booking kamar kost Anda.</p>
+<div class="mb-7">
+    <h1 class="font-serif text-3xl font-bold text-stone-900">Riwayat Booking</h1>
+    <p class="text-sm text-stone-500 mt-1">Pantau status pengajuan booking kost kamu.</p>
+</div>
 
     @if($bookings->isEmpty())
         <div class="bg-white rounded-2xl border border-cream-200 p-10 text-center">

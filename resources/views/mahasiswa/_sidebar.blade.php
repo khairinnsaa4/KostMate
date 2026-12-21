@@ -1,0 +1,4 @@
+<a href="{{ route('mahasiswa.dashboard') }}" class="block px-3.5 py-2.5 rounded-xl {{ request()->routeIs('mahasiswa.dashboard') ? 'bg-white/15 text-white font-semibold' : 'text-cream-100 hover:bg-white/10 transition' }}">Dashboard</a>
+<a href="{{ route('kost.cari') }}" class="block px-3.5 py-2.5 rounded-xl text-cream-100 hover:bg-white/10 transition">Cari Kost</a>
+<a href="{{ route('mahasiswa.bookings') }}" class="block px-3.5 py-2.5 rounded-xl {{ request()->routeIs('mahasiswa.bookings') ? 'bg-white/15 text-white font-semibold' : 'text-cream-100 hover:bg-white/10 transition' }}">Riwayat Booking</a>
+<a href="{{ route('mahasiswa.profil') }}" class="block px-3.5 py-2.5 rounded-xl {{ request()->routeIs('mahasiswa.profil') ? 'bg-white/15 text-white font-semibold' : 'text-cream-100 hover:bg-white/10 transition' }}">Profil</a>
