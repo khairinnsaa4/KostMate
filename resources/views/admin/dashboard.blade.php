@@ -35,20 +35,20 @@
     </div>
 </div>
 
-<!-- Row 2: 3 Stat Cards (First one solid brown!) -->
+<!-- Row 2: 3 Clickable Stat Cards (First one solid brown!) -->
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
-    <div class="bg-earth-700 text-white rounded-2xl p-5">
+    <a href="{{ route('admin.verifikasi') }}" class="block bg-earth-700 text-white rounded-2xl p-5 hover:bg-earth-800 transition">
         <div class="text-3xl font-bold">{{ $stats['menunggu_verifikasi'] }}</div>
-        <div class="text-xs text-cream-200 mt-1">Menunggu verifikasi</div>
-    </div>
-    <div class="bg-white rounded-2xl border border-cream-200 p-5">
+        <div class="text-xs text-cream-200 mt-1">Menunggu verifikasi &rarr;</div>
+    </a>
+    <a href="{{ route('admin.kosts', ['status' => 'Terverifikasi']) }}" class="block bg-white rounded-2xl border border-cream-200 p-5 hover:border-earth-600 transition">
         <div class="text-3xl font-bold text-stone-900">{{ $stats['terverifikasi'] }}</div>
-        <div class="text-xs text-stone-500 mt-1">Terverifikasi</div>
-    </div>
-    <div class="bg-white rounded-2xl border border-cream-200 p-5">
+        <div class="text-xs text-stone-500 mt-1">Terverifikasi &rarr;</div>
+    </a>
+    <a href="{{ route('admin.kosts', ['status' => 'Perlu Perbaikan']) }}" class="block bg-white rounded-2xl border border-cream-200 p-5 hover:border-earth-600 transition">
         <div class="text-3xl font-bold text-stone-900">{{ $stats['perlu_perbaikan'] }}</div>
-        <div class="text-xs text-stone-500 mt-1">Perlu perbaikan</div>
-    </div>
+        <div class="text-xs text-stone-500 mt-1">Perlu perbaikan &rarr;</div>
+    </a>
 </div>
 
 <!-- Antrean Verifikasi Terbaru -->

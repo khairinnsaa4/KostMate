@@ -73,9 +73,15 @@ class AdminController extends Controller
             ->with('success', "Kost '{$kost->nama_kost}' dikembalikan ke pemilik untuk perbaikan.");
     }
 
-    public function kostList()
+    public function kostList(Request $request)
     {
-        $kosts = Kost::with(['pemilik', 'kamars'])->latest()->get();
+        $query = Kost::with(['pemilik', 'kamars'])->latest();
+
+        if ($request->filled('status')) {
+            $query->where('status_verifikasi', $request->status);
+        }
+
+        $kosts = $query->get();
         return view('admin.kosts', compact('kosts'));
     }
 
@@ -113,7 +119,7 @@ class AdminController extends Controller
             $query->where('status_akun', $request->status_akun);
         }
 
-        $penggunas = $query->latest()->get();
+        $penggunas = $query->withCount(['bookings', 'kosts'])->latest()->get();
         $totalPengguna = Pengguna::count();
 
         return view('admin.pengguna', compact('penggunas', 'totalPengguna'));
