@@ -6,10 +6,7 @@
 @endsection
 
 @section('sidebar')
-    <a href="{{ route('admin.dashboard') }}" class="block px-3.5 py-2.5 rounded-xl bg-white/15 text-white font-semibold">Dashboard</a>
-    <a href="{{ route('admin.pengguna') }}" class="block px-3.5 py-2.5 rounded-xl text-cream-100 hover:bg-white/10 transition">Kelola Pengguna</a>
-    <a href="{{ route('admin.verifikasi') }}" class="block px-3.5 py-2.5 rounded-xl text-cream-100 hover:bg-white/10 transition">Verifikasi Kost</a>
-    <a href="{{ route('admin.kosts') }}" class="block px-3.5 py-2.5 rounded-xl text-cream-100 hover:bg-white/10 transition">Data Kost</a>
+    @include('admin._sidebar')
 @endsection
 
 @section('content')

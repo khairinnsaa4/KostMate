@@ -34,6 +34,12 @@ class BookingController extends Controller
         return view('mahasiswa.bookings', compact('bookings'));
     }
 
+    public function favorit()
+    {
+        $favorits = \App\Models\Kost::tayang()->with(['fotos', 'kamars', 'fasilitas'])->latest()->take(2)->get();
+        return view('mahasiswa.favorit', compact('favorits'));
+    }
+
     public function store(Request $request, $id_kamar)
     {
         $kamar = Kamar::with('kost')->findOrFail($id_kamar);

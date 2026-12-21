@@ -25,6 +25,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 // Mahasiswa (After Login)
 Route::middleware(['auth', 'role:mahasiswa'])->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
     Route::get('/dashboard', [BookingController::class, 'dashboard'])->name('dashboard');
+    Route::get('/favorit', [BookingController::class, 'favorit'])->name('favorit');
     Route::get('/profil', [AuthController::class, 'profil'])->name('profil');
     Route::put('/profil', [AuthController::class, 'updateProfil'])->name('profil.update');
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings');
