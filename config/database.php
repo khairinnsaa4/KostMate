@@ -62,7 +62,12 @@ return [
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA') ?: (
                     str_contains((string) env('DB_HOST', ''), 'tidbcloud.com')
-                        ? (file_exists('/etc/ssl/certs/ca-certificates.crt') ? '/etc/ssl/certs/ca-certificates.crt' : (file_exists('/etc/pki/tls/certs/ca-bundle.crt') ? '/etc/pki/tls/certs/ca-bundle.crt' : true))
+                        ? (collect([
+                            '/etc/ssl/certs/ca-certificates.crt',
+                            '/etc/pki/tls/certs/ca-bundle.crt',
+                            '/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem',
+                            openssl_get_cert_locations()['default_cert_file'] ?? null,
+                        ])->first(fn ($p) => $p && file_exists($p)))
                         : null
                 ),
             ]) : [],
@@ -86,7 +91,12 @@ return [
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA') ?: (
                     str_contains((string) env('DB_HOST', ''), 'tidbcloud.com')
-                        ? (file_exists('/etc/ssl/certs/ca-certificates.crt') ? '/etc/ssl/certs/ca-certificates.crt' : (file_exists('/etc/pki/tls/certs/ca-bundle.crt') ? '/etc/pki/tls/certs/ca-bundle.crt' : true))
+                        ? (collect([
+                            '/etc/ssl/certs/ca-certificates.crt',
+                            '/etc/pki/tls/certs/ca-bundle.crt',
+                            '/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem',
+                            openssl_get_cert_locations()['default_cert_file'] ?? null,
+                        ])->first(fn ($p) => $p && file_exists($p)))
                         : null
                 ),
             ]) : [],
