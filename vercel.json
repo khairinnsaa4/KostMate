@@ -17,8 +17,11 @@
         }
     ],
     "env": {
+        "APP_NAME": "KostMate",
         "APP_ENV": "production",
+        "APP_KEY": "base64:iFUTPWLRQuyztCDIcIe6pRE41TLhAZ+5+p7WKML2Grs=",
         "APP_DEBUG": "false",
+        "AUTH_MODEL": "App\\Models\\Pengguna",
         "APP_CONFIG_CACHE": "/tmp/config.php",
         "APP_EVENTS_CACHE": "/tmp/events.php",
         "APP_PACKAGES_CACHE": "/tmp/packages.php",
