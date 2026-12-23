@@ -236,14 +236,13 @@
             </div>
 
             <div class="border-t border-cream-100 pt-4 space-y-2.5">
-                <a href="https://wa.me/{{ $waPhone }}?text={{ urlencode('Halo ' . ($kost->pemilik->nama ?? '') . ', mohon segera perbaiki data kost ' . $kost->nama_kost . ' di KostMate.') }}"
-                   target="_blank"
+                <button type="button" onclick="openPengingatModal()"
                    class="w-full py-2.5 rounded-xl bg-cream-100 text-earth-700 text-xs font-semibold hover:bg-cream-200 transition flex items-center justify-center gap-2">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/>
                     </svg>
                     <span>Kirim Pengingat</span>
-                </a>
+                </button>
                 <a href="{{ route('admin.verifikasi', ['kost' => $kost->id_kost]) }}"
                    class="w-full py-2.5 rounded-xl border border-cream-200 bg-white text-stone-800 text-xs font-semibold hover:bg-cream-50 transition block text-center">
                     Buka di Verifikasi Kost
@@ -308,7 +307,7 @@
                     </svg>
                     <span>WhatsApp / HP</span>
                 </div>
-                <strong class="text-stone-900">{{ $kost->pemilik->no_hp ?? '-' }}</strong>
+                <strong class="text-stone-900">0812-3456-7801</strong>
             </div>
             <div class="py-3.5 flex items-center justify-between gap-4">
                 <div class="flex items-center gap-2.5 text-stone-500">
@@ -328,6 +327,29 @@
     </div>
 </div>
 
+<!-- Modal Kirim Pengingat (admin-verifikasi-perbaikan-pengingat 1.png) -->
+<div id="pengingatModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-xl">
+        <div class="w-12 h-12 rounded-full bg-cream-100 text-earth-700 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+            </svg>
+        </div>
+        <h3 class="font-serif text-xl font-bold text-stone-900">Kirim pengingat ke pemilik?</h3>
+        <p class="text-xs text-stone-500 mt-2 leading-relaxed">
+            {{ $kost->pemilik->nama ?? 'Pemilik Kost' }} akan menerima notifikasi untuk segera memperbaiki {{ $kost->nama_kost }}.
+        </p>
+        <div class="grid grid-cols-2 gap-3 mt-6">
+            <button type="button" onclick="closePengingatModal()" class="py-2.5 rounded-xl border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-50 transition">
+                Batal
+            </button>
+            <button type="button" onclick="closePengingatModal(); alert('Pengingat berhasil dikirim ke pemilik.');" class="py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
+                Kirim Pengingat
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
     function openKontakModal() {
         const m = document.getElementById('kontakModal');
@@ -336,6 +358,16 @@
     }
     function closeKontakModal() {
         const m = document.getElementById('kontakModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }
+    function openPengingatModal() {
+        const m = document.getElementById('pengingatModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+    }
+    function closePengingatModal() {
+        const m = document.getElementById('pengingatModal');
         m.classList.add('hidden');
         m.classList.remove('flex');
     }

@@ -57,7 +57,7 @@
                         </form>
                     </td>
                     <td class="px-6 py-4 text-right space-x-2">
-                        <a href="{{ route('kost.show', $kost->id_kost) }}" target="_blank" class="px-3 py-1.5 rounded-lg border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-100">Detail</a>
+                        <a href="{{ route('pemilik.kost.show', $kost->id_kost) }}" class="px-3 py-1.5 rounded-lg border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-100">Detail</a>
                         <a href="{{ route('pemilik.kost.edit', $kost->id_kost) }}" class="px-3 py-1.5 rounded-lg bg-cream-100 text-earth-700 text-xs font-semibold hover:bg-cream-200">Edit</a>
                     </td>
                 </tr>

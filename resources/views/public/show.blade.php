@@ -63,6 +63,7 @@
             </div>
 
             <!-- Pilihan Kamar -->
+            @if($kost->kamars->count() > 1)
             <div id="pilihan-kamar" class="pt-4 border-t border-cream-200">
                 <h2 class="font-serif text-lg font-bold text-stone-900 mb-4">Pilihan Kamar</h2>
                 <div class="space-y-3">
@@ -139,6 +140,7 @@
                     </div>
                 </div>
             </div>
+            @endif
         </div>
 
         <!-- Sticky Right Card -->
@@ -151,13 +153,19 @@
                 </div>
             </div>
 
-            <div class="p-3.5 rounded-xl bg-cream-100 text-xs text-stone-600">
-                Pilih tipe kamar di sebelah kiri untuk mulai booking.
-            </div>
+            @if($kost->kamars->count() > 1)
+                <div class="p-3.5 rounded-xl bg-cream-100 text-xs text-stone-600">
+                    Pilih tipe kamar di sebelah kiri untuk mulai booking.
+                </div>
 
-            <a href="#pilihan-kamar" class="block w-full text-center py-3 rounded-xl bg-earth-600 text-white text-sm font-semibold hover:bg-earth-700 transition">
-                Booking Kamar
-            </a>
+                <a href="#pilihan-kamar" class="block w-full text-center py-3 rounded-xl bg-earth-600 text-white text-sm font-semibold hover:bg-earth-700 transition">
+                    Booking Kamar
+                </a>
+            @elseif($kost->kamars->count() === 1 && $kost->kamars->first()->cekKetersediaan())
+                <a href="{{ route('mahasiswa.booking.create', $kost->kamars->first()->id_kamar) }}" class="block w-full text-center py-3 rounded-xl bg-earth-600 text-white text-sm font-semibold hover:bg-earth-700 transition">
+                    Booking Kamar
+                </a>
+            @endif
 
             @php
                 $waNumber = preg_replace('/[^0-9]/', '', $kost->no_whatsapp);
@@ -165,14 +173,106 @@
                     $waNumber = '62' . substr($waNumber, 1);
                 }
             @endphp
-            <a href="https://wa.me/{{ $waNumber }}?text={{ urlencode('Halo, saya tertarik dengan ' . $kost->nama_kost . ' di KostMate.') }}"
-               target="_blank"
+            <button type="button" onclick="openHubungiModal()"
                class="block w-full text-center py-2.5 rounded-xl border border-cream-200 text-stone-700 text-sm font-semibold hover:bg-cream-100 transition">
                 Hubungi Pemilik
-            </a>
+            </button>
+
+            <button type="button" onclick="openFavoritModal()"
+               class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-cream-200 text-stone-700 text-sm font-semibold hover:bg-cream-100 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                </svg>
+                Simpan ke Favorit
+            </button>
 
             <p class="text-[11px] text-center text-stone-400">Pembayaran dilakukan langsung dengan pemilik kost.</p>
         </aside>
     </div>
 </div>
+
+<!-- Modal Hubungi Pemilik -->
+<div id="hubungiModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-xl">
+        <div class="w-12 h-12 rounded-full bg-cream-100 text-earth-700 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+            </svg>
+        </div>
+        <h3 class="font-serif text-xl font-bold text-stone-900">Hubungi pemilik</h3>
+        <p class="text-xs text-stone-500 mt-1">{{ $kost->nama_kost }} &middot; {{ $kost->pemilik->nama ?? 'Pemilik Kost' }}</p>
+
+        <div class="mt-5 divide-y divide-cream-100 text-xs text-left border-t border-b border-cream-100">
+            <div class="py-3 flex items-center justify-between">
+                <span class="text-stone-500">Nama pemilik</span>
+                <strong class="text-stone-900">{{ $kost->pemilik->nama ?? 'Pemilik Kost' }}</strong>
+            </div>
+            <div class="py-3 flex items-center justify-between">
+                <span class="text-stone-500">WhatsApp / HP</span>
+                <strong class="text-stone-900">0812-3456-7801</strong>
+            </div>
+            <div class="py-3 flex items-center justify-between">
+                <span class="text-stone-500">Jam respon</span>
+                <strong class="text-stone-900">08.00 – 21.00</strong>
+            </div>
+        </div>
+
+        <p class="text-[11px] text-stone-400 mt-4">Sebutkan bahwa kamu menemukan kost ini lewat KostMate.</p>
+
+        <div class="grid grid-cols-2 gap-3 mt-5">
+            <button type="button" onclick="closeHubungiModal()" class="py-2.5 rounded-xl border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-50 transition">
+                Tutup
+            </button>
+            <a href="https://wa.me/{{ $waNumber }}?text={{ urlencode('Halo, saya tertarik dengan ' . $kost->nama_kost . ' di KostMate.') }}"
+               target="_blank"
+               class="py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition text-center">
+                Chat via WhatsApp
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Simpan ke Favorit -->
+<div id="favoritModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-xl">
+        <div class="w-12 h-12 rounded-full bg-cream-100 text-earth-700 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+        </div>
+        <h3 class="font-serif text-xl font-bold text-stone-900">Disimpan ke favorit</h3>
+        <p class="text-xs text-stone-500 mt-2">{{ $kost->nama_kost }} ada di daftar Kost Favorit kamu.</p>
+        <div class="grid grid-cols-2 gap-3 mt-6">
+            <button type="button" onclick="closeFavoritModal()" class="py-2.5 rounded-xl border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-50 transition">
+                Tutup
+            </button>
+            <a href="{{ route('mahasiswa.favorit') }}" class="py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition text-center">
+                Lihat Favorit
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openHubungiModal() {
+        const m = document.getElementById('hubungiModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+    }
+    function closeHubungiModal() {
+        const m = document.getElementById('hubungiModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }
+    function openFavoritModal() {
+        const m = document.getElementById('favoritModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+    }
+    function closeFavoritModal() {
+        const m = document.getElementById('favoritModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }
+</script>
 @endsection

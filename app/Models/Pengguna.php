@@ -16,6 +16,7 @@ class Pengguna extends Authenticatable
         'nama',
         'email',
         'no_hp',
+        'foto_profil',
         'password_hash',
         'peran',
         'status_akun',

@@ -33,8 +33,12 @@
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
     <!-- Left Summary Card -->
     <div class="bg-white rounded-2xl border border-cream-200 p-7 text-center">
-        <div class="w-20 h-20 rounded-full bg-cream-100 text-earth-700 flex items-center justify-center text-2xl font-bold mx-auto mb-4">
-            {{ $initials ?: 'M' }}
+        <div class="w-20 h-20 rounded-full bg-cream-100 text-earth-700 flex items-center justify-center text-2xl font-bold mx-auto mb-4 overflow-hidden">
+            @if($user->foto_profil)
+                <img src="{{ asset('storage/' . $user->foto_profil) }}" alt="{{ $user->nama }}" class="w-full h-full object-cover">
+            @else
+                {{ $initials ?: 'M' }}
+            @endif
         </div>
         <h2 class="font-serif text-xl font-bold text-stone-900">{{ $user->nama }}</h2>
         <p class="text-xs text-stone-500 mt-0.5">{{ ucfirst($user->peran) }}</p>
@@ -152,9 +156,30 @@
             <button type="button" onclick="closeEditProfilModal()" class="w-8 h-8 rounded-full border border-cream-200 text-stone-500 hover:bg-cream-100">&times;</button>
         </div>
 
-        <form action="{{ route('mahasiswa.profil.update') }}" method="POST" class="space-y-4">
+        <form action="{{ route('mahasiswa.profil.update') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf
             @method('PUT')
+            <div class="flex items-center gap-4 pb-2">
+                <div id="previewFotoContainer" class="w-16 h-16 rounded-full bg-cream-100 text-earth-700 flex items-center justify-center text-xl font-bold shrink-0 overflow-hidden">
+                    @if($user->foto_profil)
+                        <img id="previewFotoImg" src="{{ asset('storage/' . $user->foto_profil) }}" alt="{{ $user->nama }}" class="w-full h-full object-cover">
+                    @else
+                        <span id="previewFotoInitials">{{ $initials ?: 'M' }}</span>
+                        <img id="previewFotoImg" src="" alt="{{ $user->nama }}" class="w-full h-full object-cover hidden">
+                    @endif
+                </div>
+                <div>
+                    <input type="file" id="fotoProfilInput" name="foto_profil" accept="image/jpeg,image/png" class="hidden" onchange="previewFotoProfil(this)">
+                    <button type="button" onclick="document.getElementById('fotoProfilInput').click()"
+                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-cream-200 bg-white text-xs font-semibold text-stone-800 hover:bg-cream-50 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4"/>
+                        </svg>
+                        Ganti Foto
+                    </button>
+                    <p class="text-[11px] text-stone-400 mt-1.5">JPG atau PNG, maks. 2 MB</p>
+                </div>
+            </div>
             <div>
                 <label class="block text-xs font-semibold text-stone-700 mb-1.5">Nama Lengkap</label>
                 <input type="text" name="nama" value="{{ old('nama', $user->nama) }}" required
@@ -188,6 +213,19 @@
         const m = document.getElementById('editProfilModal');
         m.classList.add('hidden');
         m.classList.remove('flex');
+    }
+    function previewFotoProfil(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('previewFotoImg');
+                const initials = document.getElementById('previewFotoInitials');
+                img.src = e.target.result;
+                img.classList.remove('hidden');
+                if (initials) initials.classList.add('hidden');
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
     }
 </script>
 @endsection

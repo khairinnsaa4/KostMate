@@ -105,6 +105,14 @@ class PemilikController extends Controller
             ->with('success', 'Data kost berhasil disimpan (Menunggu Verifikasi). Silakan tambahkan kamar & foto.');
     }
 
+    public function showKost($id)
+    {
+        $kost = Kost::with(['fotos', 'kamars'])
+            ->where('id_pemilik', auth()->id())
+            ->findOrFail($id);
+        return view('pemilik.kost_detail', compact('kost'));
+    }
+
     public function editKost($id)
     {
         $kost = Kost::with(['kamars.fasilitas', 'fotos', 'fasilitas'])

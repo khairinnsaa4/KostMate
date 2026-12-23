@@ -78,8 +78,7 @@ class BookingController extends Controller
             'status_booking' => 'Menunggu Konfirmasi',
         ]);
 
-        return redirect()->route('mahasiswa.bookings')
-            ->with('success', 'Booking berhasil dikirim! Status saat ini: Menunggu Konfirmasi.');
+        return back()->with('booking_success', true);
     }
 
     public function cancel($id)

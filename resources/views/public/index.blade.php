@@ -83,12 +83,12 @@
                 <!-- Fasilitas -->
                 <div>
                     <h3 class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-2.5">FASILITAS</h3>
-                    <div class="space-y-2 max-h-40 overflow-y-auto">
+                    <div class="space-y-2.5">
                         @foreach($fasilitasList as $fas)
-                            <label class="flex items-center gap-2 text-stone-700 cursor-pointer">
+                            <label class="flex items-center gap-2.5 text-stone-700 cursor-pointer">
                                 <input type="checkbox" name="fasilitas[]" value="{{ $fas->id_fasilitas }}"
                                     {{ in_array($fas->id_fasilitas, (array) request('fasilitas', [])) ? 'checked' : '' }}
-                                    class="rounded border-cream-200 text-earth-600 focus:ring-earth-600">
+                                    class="w-4 h-4 rounded border-cream-200 text-earth-600 focus:ring-earth-600 shrink-0">
                                 <span>{{ $fas->nama_fasilitas }}</span>
                             </label>
                         @endforeach

@@ -45,6 +45,7 @@ Route::middleware(['auth', 'role:pemilik'])->prefix('pemilik')->name('pemilik.')
     Route::put('/profil', [PemilikController::class, 'updateProfil'])->name('profil.update');
     Route::get('/kost/create', [PemilikController::class, 'createKost'])->name('kost.create');
     Route::post('/kost', [PemilikController::class, 'storeKost'])->name('kost.store');
+    Route::get('/kost/{id}', [PemilikController::class, 'showKost'])->name('kost.show');
     Route::get('/kost/{id}/edit', [PemilikController::class, 'editKost'])->name('kost.edit');
     Route::put('/kost/{id}', [PemilikController::class, 'updateKost'])->name('kost.update');
     Route::post('/kost/{id}/toggle-tayang', [PemilikController::class, 'toggleTayang'])->name('kost.toggle_tayang');

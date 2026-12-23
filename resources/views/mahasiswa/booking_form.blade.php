@@ -1,15 +1,9 @@
-@extends('layouts.dashboard')
+@extends('layouts.app')
 
 @section('title', 'Ajukan Booking — KostMate')
-@section('breadcrumb')
-    Mahasiswa / Cari Kost / <strong class="text-stone-800">Form Booking</strong>
-@endsection
-
-@section('sidebar')
-    @include('mahasiswa._sidebar')
-@endsection
 
 @section('content')
+<div class="max-w-6xl mx-auto px-6 py-8">
 <div class="mb-4">
     <a href="{{ route('kost.show', $kamar->kost->id_kost) }}" class="text-xs text-stone-500 hover:text-earth-700">&larr; Kembali ke detail kost</a>
 </div>
@@ -43,7 +37,7 @@
         <h2 class="font-serif text-lg font-bold text-stone-900">Data Penyewa</h2>
         <p class="text-xs text-stone-500 mt-0.5 mb-5">Isi data sesuai orang yang akan menempati kamar.</p>
 
-        <form action="{{ route('mahasiswa.booking.store', $kamar->id_kamar) }}" method="POST" class="space-y-4">
+        <form id="bookingForm" action="{{ route('mahasiswa.booking.store', $kamar->id_kamar) }}" method="POST" class="space-y-4">
             @csrf
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -96,7 +90,7 @@
                 <a href="{{ route('kost.show', $kamar->kost->id_kost) }}" class="px-5 py-2.5 rounded-xl border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-100">
                     Kembali
                 </a>
-                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
+                <button type="button" onclick="openKonfirmasiBookingModal()" class="flex-1 py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
                     Ajukan Booking
                 </button>
             </div>
@@ -141,6 +135,48 @@
         </div>
     </aside>
 </div>
+</div>
+
+<!-- Modal Konfirmasi Booking -->
+<div id="konfirmasiBookingModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-xl">
+        <div class="w-12 h-12 rounded-full bg-cream-100 text-earth-700 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+            </svg>
+        </div>
+        <h3 class="font-serif text-xl font-bold text-stone-900">Ajukan booking ini?</h3>
+        <p id="konfirmasiBookingText" class="text-xs text-stone-500 mt-2 leading-relaxed"></p>
+        <div class="grid grid-cols-2 gap-3 mt-6">
+            <button type="button" onclick="closeKonfirmasiBookingModal()" class="py-2.5 rounded-xl border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-50 transition">
+                Periksa Lagi
+            </button>
+            <button type="button" onclick="document.getElementById('bookingForm').submit()" class="py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
+                Ya, Ajukan
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Booking Berhasil -->
+@if(session('booking_success'))
+<div id="suksesBookingModal" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-xl">
+        <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+        </div>
+        <h3 class="font-serif text-xl font-bold text-stone-900">Booking berhasil diajukan</h3>
+        <p class="text-xs text-stone-500 mt-2 leading-relaxed">
+            Status booking kamu: <strong class="text-stone-700">Menunggu Konfirmasi</strong>. Pemilik akan memproses pengajuanmu.
+        </p>
+        <a href="{{ route('mahasiswa.bookings') }}" class="block w-full mt-6 py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
+            Lihat Status Booking
+        </a>
+    </div>
+</div>
+@endif
 
 <script>
     const hargaPerBulan = {{ (int) $kamar->harga_sewa }};
@@ -151,5 +187,24 @@
             document.getElementById('summary-total').textContent = 'Rp ' + (hargaPerBulan * months).toLocaleString('id-ID');
         });
     });
+
+    function openKonfirmasiBookingModal() {
+        const form = document.getElementById('bookingForm');
+        if (!form.reportValidity()) return;
+        const tgl = form.querySelector('[name="tanggal_masuk"]').value;
+        const durasi = form.querySelector('.durasi-radio:checked')?.value || '6 bulan';
+        const formattedDate = tgl ? new Date(tgl).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+        document.getElementById('konfirmasiBookingText').textContent =
+            '{{ $kamar->kost->nama_kost }} · {{ $kamar->tipe_kamar }} · ' + durasi + ' mulai ' + formattedDate + '. Pemilik akan menghubungi nomormu untuk konfirmasi.';
+        const m = document.getElementById('konfirmasiBookingModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+    }
+
+    function closeKonfirmasiBookingModal() {
+        const m = document.getElementById('konfirmasiBookingModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }
 </script>
 @endsection

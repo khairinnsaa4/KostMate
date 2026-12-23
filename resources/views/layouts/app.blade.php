@@ -54,7 +54,7 @@
             <div class="flex items-center gap-2.5 text-sm font-medium">
                 @auth
                     @if(auth()->user()->isMahasiswa())
-                        <a href="{{ route('mahasiswa.dashboard') }}" class="px-3.5 py-2 rounded-lg border border-cream-200 bg-white text-stone-700 hover:bg-cream-100 transition inline-flex items-center gap-2">
+                        <a href="{{ route('mahasiswa.profil') }}" class="px-3.5 py-2 rounded-lg border border-cream-200 bg-white text-stone-700 hover:bg-cream-100 transition inline-flex items-center gap-2">
                             <span class="w-5 h-5 rounded-full bg-earth-600 text-white text-[10px] font-bold flex items-center justify-center">
                                 {{ strtoupper(substr(auth()->user()->nama, 0, 1)) }}
                             </span>

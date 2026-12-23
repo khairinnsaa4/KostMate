@@ -93,7 +93,14 @@ class AuthController extends Controller
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
             'no_hp' => ['required', 'string', 'max:30'],
+            'foto_profil' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ]);
+
+        if ($request->hasFile('foto_profil')) {
+            $data['foto_profil'] = $request->file('foto_profil')->store('profil', 'public');
+        } else {
+            unset($data['foto_profil']);
+        }
 
         $user->update($data);
 
