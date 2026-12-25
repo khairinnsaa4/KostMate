@@ -177,7 +177,7 @@
                 @csrf
                 <div>
                     <label class="block text-xs text-stone-500 mb-1">Upload Foto</label>
-                    <input type="file" name="foto" accept="image/*" required class="text-xs">
+                    <input type="file" name="foto" accept="image/*" required class="max-w-full rounded-xl border border-cream-200 bg-white px-2 py-1.5 text-xs text-stone-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-earth-600 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-earth-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-earth-700">
                 </div>
                 <div>
                     <label class="block text-xs text-stone-500 mb-1">Jenis</label>

@@ -40,7 +40,7 @@
 
             <form action="{{ route('pemilik.foto.store', $kost->id_kost) }}" method="POST" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 pt-3 border-t border-cream-100">
                 @csrf
-                <input type="file" name="foto" accept="image/*" required class="text-xs">
+                <input type="file" name="foto" accept="image/*" required class="max-w-full rounded-xl border border-cream-200 bg-white px-2 py-1.5 text-xs text-stone-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-earth-600 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-earth-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-earth-700">
                 <select name="jenis_foto" class="px-3 py-1.5 rounded-lg border border-cream-200 text-xs bg-white">
                     <option value="utama">Foto Utama</option>
                     <option value="kost">Area Kost</option>
