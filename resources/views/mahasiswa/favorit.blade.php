@@ -18,7 +18,7 @@
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
     @forelse($favorits as $kost)
         @php
-            $tersisa = $kost->kamars->sum('kamar_tersedia');
+            $tersisa = $kost->kamars->sum('jumlah_tersedia');
         @endphp
         <a href="{{ route('kost.show', $kost->id_kost) }}" class="group bg-white rounded-2xl border border-cream-200 overflow-hidden hover:shadow-md transition flex flex-col">
             <div class="relative h-48 bg-cream-100 overflow-hidden">

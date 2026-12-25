@@ -129,7 +129,7 @@
             <h2 class="font-serif text-base font-bold text-stone-900 mb-4">Tipe Kamar</h2>
             @if($kost->kamars->count() > 0)
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
+                    <table class="min-w-[560px] w-full text-left text-xs">
                         <thead>
                             <tr class="text-[10px] font-bold uppercase tracking-wider text-stone-400 border-b border-cream-100">
                                 <th class="pb-3">TIPE</th>

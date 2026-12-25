@@ -52,8 +52,8 @@
         </a>
     </div>
 @else
-    <div class="bg-white rounded-2xl border border-cream-200 overflow-hidden mb-5">
-        <table class="w-full text-left text-sm">
+    <div class="bg-white rounded-2xl border border-cream-200 overflow-x-auto mb-5">
+        <table class="min-w-[760px] w-full text-left text-sm">
             <thead class="bg-cream-100 text-stone-500 text-[11px] uppercase tracking-wider">
                 <tr>
                     <th class="px-6 py-3.5">KOST</th>
@@ -77,7 +77,7 @@
                     <tr class="booking-row hover:bg-cream-50/50 transition" data-status="{{ $booking->status_booking }}">
                         <td class="px-6 py-4">
                             <strong class="text-stone-900 block">{{ $booking->kamar->kost->nama_kost ?? '-' }}</strong>
-                            <span class="text-xs text-stone-400">{{ $booking->kamar->tipe_kamar ?? $booking->kamar->nama_tipe ?? '-' }}</span>
+                            <span class="text-xs text-stone-400">{{ $booking->kamar->tipe_kamar ?? '-' }}</span>
                         </td>
                         <td class="px-6 py-4 text-xs text-stone-600">{{ $booking->waktu_booking->format('d M Y') }}</td>
                         <td class="px-6 py-4 text-xs text-stone-600">{{ $booking->tanggal_masuk->format('d M Y') }}</td>
@@ -115,30 +115,6 @@
     </div>
 @endif
 
-<!-- Modal Detail Booking -->
-<div id="bookingDetailModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
-        <div class="flex items-center justify-between pb-4 border-b border-cream-200">
-            <h3 class="font-serif text-xl font-bold text-stone-900">Detail Booking</h3>
-            <button type="button" onclick="closeBookingModals()" class="w-8 h-8 rounded-full border border-cream-200 text-stone-500 hover:bg-cream-100">&times;</button>
-        </div>
-        <div class="py-4 divide-y divide-cream-100 text-xs">
-            <div class="py-2.5 flex justify-between"><span class="text-stone-500">Kost</span><strong id="bd-kost" class="text-stone-900"></strong></div>
-            <div class="py-2.5 flex justify-between"><span class="text-stone-500">Kamar</span><strong id="bd-kamar" class="text-stone-900"></strong></div>
-            <div class="py-2.5 flex justify-between"><span class="text-stone-500">Status</span><strong id="bd-status" class="text-stone-900"></strong></div>
-            <div class="py-2.5 flex justify-between"><span class="text-stone-500">Tanggal Booking</span><strong id="bd-tgl-booking" class="text-stone-900"></strong></div>
-            <div class="py-2.5 flex justify-between"><span class="text-stone-500">Tanggal Masuk</span><strong id="bd-tgl-masuk" class="text-stone-900"></strong></div>
-            <div class="py-2.5 flex justify-between"><span class="text-stone-500">Durasi</span><strong id="bd-durasi" class="text-stone-900"></strong></div>
-            <div class="py-2.5 flex justify-between"><span class="text-stone-500">Nama Penyewa</span><strong id="bd-penyewa" class="text-stone-900"></strong></div>
-            <div class="py-2.5 flex justify-between"><span class="text-stone-500">No. HP</span><strong id="bd-hp" class="text-stone-900"></strong></div>
-        </div>
-        <div class="flex gap-3 pt-2">
-            <button type="button" onclick="closeBookingModals()" class="flex-1 py-2.5 rounded-xl border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-50">Tutup</button>
-            <a id="bd-link" href="#" class="flex-1 py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 text-center">Lihat Kost</a>
-        </div>
-    </div>
-</div>
-
 <!-- Modal Konfirmasi Batal Booking -->
 <div id="cancelBookingModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-7 shadow-xl text-center">
@@ -151,7 +127,7 @@
         <p id="cb-desc" class="text-xs text-stone-500 mt-2 mb-6">Booking Anda akan dibatalkan dan statusnya tidak dapat dikembalikan.</p>
         <form id="cancelBookingForm" method="POST" class="flex gap-3">
             @csrf
-            <button type="button" onclick="closeBookingModals()" class="flex-1 py-2.5 rounded-xl border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-50">Kembali</button>
+            <button type="button" onclick="closeCancelModal()" class="flex-1 py-2.5 rounded-xl border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-50">Kembali</button>
             <button type="submit" class="flex-1 py-2.5 rounded-xl bg-red-700 text-white text-xs font-semibold hover:bg-red-800">Ya, Batalkan</button>
         </form>
     </div>
@@ -171,32 +147,14 @@
         });
     }
 
-    function closeBookingModals() {
-        ['bookingDetailModal', 'cancelBookingModal'].forEach(id => {
-            const el = document.getElementById(id);
-            el.classList.add('hidden');
-            el.classList.remove('flex');
-        });
-    }
-
-    function openBookingDetail(b) {
-        closeBookingModals();
-        document.getElementById('bd-kost').textContent = b.kost;
-        document.getElementById('bd-kamar').textContent = b.kamar;
-        document.getElementById('bd-status').textContent = b.status;
-        document.getElementById('bd-tgl-booking').textContent = b.tgl_booking;
-        document.getElementById('bd-tgl-masuk').textContent = b.tgl_masuk;
-        document.getElementById('bd-durasi').textContent = b.durasi;
-        document.getElementById('bd-penyewa').textContent = b.penyewa;
-        document.getElementById('bd-hp').textContent = b.hp;
-        document.getElementById('bd-link').href = b.kost_url;
-        const m = document.getElementById('bookingDetailModal');
-        m.classList.remove('hidden');
-        m.classList.add('flex');
+    function closeCancelModal() {
+        const modal = document.getElementById('cancelBookingModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
     }
 
     function openCancelModal(url, namaKost) {
-        closeBookingModals();
+        closeCancelModal();
         document.getElementById('cancelBookingForm').action = url;
         document.getElementById('cb-desc').textContent = 'Pengajuan booking untuk ' + namaKost + ' akan dibatalkan.';
         const m = document.getElementById('cancelBookingModal');

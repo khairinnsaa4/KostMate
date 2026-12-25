@@ -81,6 +81,7 @@ class PemilikController extends Controller
             'no_whatsapp' => ['required', 'string', 'max:30'],
             'link_google_maps' => ['nullable', 'url', 'max:500'],
             'fasilitas' => ['nullable', 'array'],
+            'fasilitas.*' => ['integer', 'exists:fasilitas,id_fasilitas'],
         ]);
 
         $kost = Kost::create([
@@ -137,6 +138,7 @@ class PemilikController extends Controller
             'no_whatsapp' => ['required', 'string', 'max:30'],
             'link_google_maps' => ['nullable', 'url', 'max:500'],
             'fasilitas' => ['nullable', 'array'],
+            'fasilitas.*' => ['integer', 'exists:fasilitas,id_fasilitas'],
         ]);
 
         $kost->update([
@@ -179,6 +181,7 @@ class PemilikController extends Controller
             'jumlah_kamar' => ['required', 'integer', 'min:1'],
             'jumlah_tersedia' => ['required', 'integer', 'min:0', 'lte:jumlah_kamar'],
             'fasilitas' => ['nullable', 'array'],
+            'fasilitas.*' => ['integer', 'exists:fasilitas,id_fasilitas'],
         ]);
 
         $kamar = Kamar::create([
@@ -220,6 +223,11 @@ class PemilikController extends Controller
     {
         $kamar = Kamar::whereHas('kost', fn ($q) => $q->where('id_pemilik', auth()->id()))
             ->findOrFail($id_kamar);
+
+        if ($kamar->bookings()->exists()) {
+            return back()->withErrors(['kamar' => 'Kamar tidak dapat dihapus karena memiliki riwayat booking.']);
+        }
+
         $kamar->delete();
 
         return back()->with('success', 'Kamar berhasil dihapus.');
@@ -297,15 +305,18 @@ class PemilikController extends Controller
 
     public function tolakBooking($id)
     {
-        $booking = Booking::whereHas('kamar.kost', fn ($q) => $q->where('id_pemilik', auth()->id()))
-            ->findOrFail($id);
+        return DB::transaction(function () use ($id) {
+            $booking = Booking::whereHas('kamar.kost', fn ($q) => $q->where('id_pemilik', auth()->id()))
+                ->lockForUpdate()
+                ->findOrFail($id);
 
-        if ($booking->status_booking !== 'Menunggu Konfirmasi') {
-            return back()->withErrors(['booking' => 'Booking sudah diproses sebelumnya.']);
-        }
+            if ($booking->status_booking !== 'Menunggu Konfirmasi') {
+                return back()->withErrors(['booking' => 'Booking sudah diproses sebelumnya.']);
+            }
 
-        $booking->update(['status_booking' => 'Ditolak']);
+            $booking->update(['status_booking' => 'Ditolak']);
 
-        return back()->with('success', 'Booking ditolak. Stok kamar tidak berubah.');
+            return back()->with('success', 'Booking ditolak. Stok kamar tidak berubah.');
+        });
     }
 }

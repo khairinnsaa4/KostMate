@@ -55,7 +55,7 @@
 </div>
 
 <!-- Filtered Kost Table -->
-<div class="bg-white rounded-2xl border border-cream-200 overflow-hidden">
+<div class="bg-white rounded-2xl border border-cream-200 overflow-x-auto">
     <div class="px-6 py-4 flex items-center justify-between border-b border-cream-200">
         <div class="flex items-center gap-3">
             <h2 class="font-serif text-lg font-bold text-stone-900">
@@ -78,7 +78,7 @@
         @endif
     </div>
 
-    <table class="w-full text-left text-sm">
+    <table class="min-w-[700px] w-full text-left text-sm">
         <thead class="bg-cream-100 text-stone-500 text-[11px] uppercase tracking-wider">
             <tr>
                 <th class="px-6 py-3">KOST / PEMILIK</th>

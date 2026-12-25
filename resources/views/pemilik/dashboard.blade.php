@@ -41,12 +41,12 @@
 </div>
 
 <!-- Data Kost Table -->
-<div class="bg-white rounded-2xl border border-cream-200 overflow-hidden mb-6">
+<div class="bg-white rounded-2xl border border-cream-200 overflow-x-auto mb-6">
     <div class="px-6 py-4 border-b border-cream-200 flex items-center justify-between">
         <h2 class="font-serif text-lg font-bold text-stone-900">Data Kost Anda</h2>
     </div>
 
-    <table class="w-full text-left text-sm">
+    <table class="min-w-[900px] w-full text-left text-sm">
         <thead class="bg-cream-100 text-stone-500 text-[11px] uppercase tracking-wider">
             <tr>
                 <th class="px-6 py-3">NAMA KOST</th>

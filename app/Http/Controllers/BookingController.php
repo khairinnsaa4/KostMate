@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Kamar;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
 class BookingController extends Controller
@@ -42,7 +43,9 @@ class BookingController extends Controller
 
     public function create($id_kamar)
     {
-        $kamar = Kamar::with(['kost.fotos'])->findOrFail($id_kamar);
+        $kamar = Kamar::with(['kost.fotos'])
+            ->whereHas('kost', fn ($query) => $query->tayang())
+            ->findOrFail($id_kamar);
 
         if (!$kamar->cekKetersediaan()) {
             return redirect()->route('kost.show', $kamar->id_kost)
@@ -54,7 +57,9 @@ class BookingController extends Controller
 
     public function store(Request $request, $id_kamar)
     {
-        $kamar = Kamar::with('kost')->findOrFail($id_kamar);
+        $kamar = Kamar::with('kost')
+            ->whereHas('kost', fn ($query) => $query->tayang())
+            ->findOrFail($id_kamar);
 
         if (!$kamar->cekKetersediaan()) {
             return back()->withErrors(['kamar' => 'Maaf, kamar ini sudah penuh (jumlah tersedia: 0).']);
@@ -92,14 +97,18 @@ class BookingController extends Controller
 
     public function cancel($id)
     {
-        $booking = Booking::where('id_mahasiswa', auth()->id())->findOrFail($id);
+        return DB::transaction(function () use ($id) {
+            $booking = Booking::where('id_mahasiswa', auth()->id())
+                ->lockForUpdate()
+                ->findOrFail($id);
 
-        if ($booking->status_booking !== 'Menunggu Konfirmasi') {
-            return back()->withErrors(['booking' => 'Booking hanya dapat dibatalkan saat masih Menunggu Konfirmasi.']);
-        }
+            if ($booking->status_booking !== 'Menunggu Konfirmasi') {
+                return back()->withErrors(['booking' => 'Booking hanya dapat dibatalkan saat masih Menunggu Konfirmasi.']);
+            }
 
-        $booking->update(['status_booking' => 'Dibatalkan']);
+            $booking->update(['status_booking' => 'Dibatalkan']);
 
-        return back()->with('success', 'Booking berhasil dibatalkan.');
+            return back()->with('success', 'Booking berhasil dibatalkan.');
+        });
     }
 }

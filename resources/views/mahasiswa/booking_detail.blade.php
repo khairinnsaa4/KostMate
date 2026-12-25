@@ -14,7 +14,7 @@
     $kost = $booking->kamar->kost ?? null;
     $kamar = $booking->kamar ?? null;
     $pemilik = $kost?->pemilik;
-    $coverFoto = $kost?->fotos?->first()?->url_foto;
+    $coverFoto = $kost?->foto_utama?->url;
 
     $durasiBulan = (int) preg_replace('/\D+/', '', (string) $booking->durasi_sewa);
     if ($durasiBulan <= 0) {
@@ -97,7 +97,7 @@
             </div>
             <div>
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">TIPE KAMAR</p>
-                <p class="text-sm font-medium text-stone-900 mt-1">{{ $kamar->tipe_kamar ?? $kamar->nama_tipe ?? '-' }}</p>
+                <p class="text-sm font-medium text-stone-900 mt-1">{{ $kamar->tipe_kamar ?? '-' }}</p>
             </div>
             <div>
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">TANGGAL MASUK</p>
@@ -144,19 +144,32 @@
                 </div>
 
                 <div class="mt-4 space-y-2.5">
-                    @if($waNumber)
-                        <a href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener"
-                           class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
-                            </svg>
-                            Hubungi Pemilik
-                        </a>
+                    @if(in_array($booking->status_booking, ['Menunggu Konfirmasi', 'Dikonfirmasi'], true))
+                        @if($waNumber)
+                            <a href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener"
+                               class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                                </svg>
+                                Hubungi Pemilik
+                            </a>
+                        @endif
+                        @if($kost)
+                            <a href="{{ route('kost.show', $kost->id_kost) }}"
+                               class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-cream-200 bg-white text-stone-800 text-xs font-semibold hover:bg-cream-100 transition">
+                                Lihat Halaman Kost
+                            </a>
+                        @endif
                     @endif
-                    @if($kost)
-                        <a href="{{ route('kost.show', $kost->id_kost) }}"
-                           class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-cream-200 bg-white text-stone-800 text-xs font-semibold hover:bg-cream-100 transition">
-                            Lihat Halaman Kost
+                    @if($booking->status_booking === 'Menunggu Konfirmasi')
+                        <button type="button" onclick="openCancelBookingModal()"
+                            class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition">
+                            Batalkan Booking
+                        </button>
+                    @elseif(in_array($booking->status_booking, ['Ditolak', 'Dibatalkan'], true))
+                        <a href="{{ route('kost.cari') }}"
+                           class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
+                            Cari Kost Lain
                         </a>
                     @endif
                 </div>
@@ -188,4 +201,41 @@
         </div>
     </div>
 </div>
+
+@if($booking->status_booking === 'Menunggu Konfirmasi')
+    <div id="cancelBookingModal" role="dialog" aria-modal="true" aria-labelledby="cancelBookingTitle" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-7 shadow-xl text-center">
+            <div class="w-12 h-12 rounded-full bg-red-50 text-red-700 flex items-center justify-center mx-auto mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                </svg>
+            </div>
+            <h3 id="cancelBookingTitle" class="font-serif text-lg font-bold text-stone-900">Batalkan booking?</h3>
+            <p class="text-xs text-stone-500 mt-2 mb-6">Pengajuan booking ini akan dibatalkan dan statusnya tidak dapat dikembalikan.</p>
+            <form action="{{ route('mahasiswa.booking.cancel', $booking->id_booking) }}" method="POST" class="flex gap-3">
+                @csrf
+                <button type="button" onclick="closeCancelBookingModal()" class="flex-1 py-2.5 rounded-xl border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-50">
+                    Kembali
+                </button>
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-red-700 text-white text-xs font-semibold hover:bg-red-800">
+                    Ya, Batalkan
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openCancelBookingModal() {
+            const modal = document.getElementById('cancelBookingModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCancelBookingModal() {
+            const modal = document.getElementById('cancelBookingModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    </script>
+@endif
 @endsection

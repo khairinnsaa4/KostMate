@@ -164,11 +164,11 @@
         </div>
 
         <!-- Tipe Kamar Card -->
-        <div class="bg-white rounded-2xl border border-cream-200 overflow-hidden">
+        <div class="bg-white rounded-2xl border border-cream-200 overflow-x-auto">
             <div class="px-6 pt-6 pb-3">
                 <h2 class="font-serif text-lg font-bold text-stone-900">Tipe Kamar</h2>
             </div>
-            <table class="w-full text-left text-xs">
+            <table class="min-w-[600px] w-full text-left text-xs">
                 <thead class="text-stone-400 text-[10px] uppercase tracking-wider border-b border-cream-100">
                     <tr>
                         <th class="px-6 py-3">TIPE</th>
@@ -180,10 +180,10 @@
                 <tbody class="divide-y divide-cream-100">
                     @forelse($kost->kamars as $kamar)
                         <tr>
-                            <td class="px-6 py-4 font-bold text-stone-900">{{ $kamar->nama_tipe }}</td>
-                            <td class="px-6 py-4 text-stone-700">Rp {{ number_format($kamar->harga_bulanan, 0, ',', '.') }}</td>
+                            <td class="px-6 py-4 font-bold text-stone-900">{{ $kamar->tipe_kamar }}</td>
+                            <td class="px-6 py-4 text-stone-700">Rp {{ number_format($kamar->harga_sewa, 0, ',', '.') }}</td>
                             <td class="px-6 py-4 text-stone-700">{{ $kamar->jumlah_kamar }} kamar</td>
-                            <td class="px-6 py-4 text-stone-900 font-semibold">{{ $kamar->kamar_tersedia }} kamar</td>
+                            <td class="px-6 py-4 text-stone-900 font-semibold">{{ $kamar->jumlah_tersedia }} kamar</td>
                         </tr>
                     @empty
                         <tr>

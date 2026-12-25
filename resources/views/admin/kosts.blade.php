@@ -15,8 +15,8 @@
     <p class="text-sm text-stone-500 mt-1">Status verifikasi dan status tayang dikelola terpisah.</p>
 </div>
 
-<div class="bg-white rounded-2xl border border-cream-200 overflow-hidden">
-    <table class="w-full text-left text-sm">
+<div class="bg-white rounded-2xl border border-cream-200 overflow-x-auto">
+    <table class="min-w-[900px] w-full text-left text-sm">
         <thead class="bg-cream-100 text-stone-500 text-[11px] uppercase tracking-wider">
             <tr>
                 <th class="px-6 py-3.5">NAMA KOST</th>

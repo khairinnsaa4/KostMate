@@ -35,12 +35,12 @@
     </a>
 </div>
 
-<div class="bg-white rounded-2xl border border-cream-200 overflow-hidden">
+<div class="bg-white rounded-2xl border border-cream-200 overflow-x-auto">
     <div class="px-6 py-4 border-b border-cream-200 flex items-center justify-between">
         <h2 class="font-serif text-lg font-bold text-stone-900">Booking Terbaru</h2>
         <a href="{{ route('mahasiswa.bookings') }}" class="text-xs font-semibold text-earth-700 hover:underline">Lihat semua</a>
     </div>
-    <table class="w-full text-left text-sm">
+    <table class="min-w-[640px] w-full text-left text-sm">
         <thead class="bg-cream-100 text-stone-500 text-[11px] uppercase tracking-wider">
             <tr>
                 <th class="px-6 py-3">KOST &amp; KAMAR</th>
