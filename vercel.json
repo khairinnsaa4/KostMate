@@ -20,8 +20,7 @@
     "env": {
         "APP_NAME": "KostMate",
         "APP_ENV": "production",
-        "APP_KEY": "base64:iFUTPWLRQuyztCDIcIe6pRE41TLhAZ+5+p7WKML2Grs=",
-        "APP_DEBUG": "true",
+        "APP_DEBUG": "false",
         "AUTH_MODEL": "App\\Models\\Pengguna",
         "APP_CONFIG_CACHE": "/tmp/config.php",
         "APP_EVENTS_CACHE": "/tmp/events.php",
@@ -32,5 +31,6 @@
         "CACHE_STORE": "array",
         "SESSION_DRIVER": "cookie",
         "LOG_CHANNEL": "stderr"
-    }
+    },
+    "buildCommand": "npm run build"
 }

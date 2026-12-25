@@ -243,10 +243,12 @@
                     </svg>
                     <span>Kirim Pengingat</span>
                 </button>
-                <a href="{{ route('admin.verifikasi', ['kost' => $kost->id_kost]) }}"
-                   class="w-full py-2.5 rounded-xl border border-cream-200 bg-white text-stone-800 text-xs font-semibold hover:bg-cream-50 transition block text-center">
-                    Buka di Verifikasi Kost
-                </a>
+                @if($kost->status_verifikasi === 'Menunggu Verifikasi')
+                    <a href="{{ route('admin.verifikasi', ['kost' => $kost->id_kost]) }}"
+                       class="w-full py-2.5 rounded-xl border border-cream-200 bg-white text-stone-800 text-xs font-semibold hover:bg-cream-50 transition block text-center">
+                        Buka di Verifikasi Kost
+                    </a>
+                @endif
                 <button type="button" onclick="openKontakModal()"
                     class="w-full py-2.5 rounded-xl border border-cream-200 bg-white text-stone-800 text-xs font-semibold hover:bg-cream-50 transition flex items-center justify-center gap-2">
                     <svg class="w-3.5 h-3.5 text-stone-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">

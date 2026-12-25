@@ -49,11 +49,23 @@ class AdminCrudTest extends TestCase
             'jumlah_tersedia' => 2,
         ]);
 
+        $this->get(route('kost.show', $kost->id_kost))
+            ->assertOk()
+            ->assertSee('href="'.route('kost.cari').'"', false);
+
         $this->actingAs($admin)
             ->get(route('admin.kost.detail', $kost->id_kost))
             ->assertOk()
             ->assertSee('Reguler AC')
             ->assertSee('Rp 1.250.000')
-            ->assertSee('2 kamar');
+            ->assertSee('2 kamar')
+            ->assertDontSee('Buka di Verifikasi Kost');
+
+        $kost->update(['status_verifikasi' => 'Menunggu Verifikasi']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.kost.detail', $kost->id_kost))
+            ->assertOk()
+            ->assertSee('Buka di Verifikasi Kost');
     }
 }

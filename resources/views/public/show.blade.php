@@ -8,7 +8,7 @@
     <div class="text-xs text-stone-400 mb-4">
         <a href="{{ route('home') }}" class="hover:text-earth-700">Beranda</a>
         <span class="mx-1.5">/</span>
-        <a href="{{ route('home') }}" class="hover:text-earth-700">Cari Kost</a>
+        <a href="{{ route('kost.cari') }}" class="hover:text-earth-700">Cari Kost</a>
         <span class="mx-1.5">/</span>
         <span class="text-stone-700 font-medium">Detail Kost</span>
     </div>
