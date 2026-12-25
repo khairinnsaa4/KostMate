@@ -81,6 +81,15 @@ class BookingController extends Controller
         return back()->with('booking_success', true);
     }
 
+    public function show($id)
+    {
+        $booking = Booking::with(['kamar.kost.pemilik', 'kamar.kost.fotos'])
+            ->where('id_mahasiswa', auth()->id())
+            ->findOrFail($id);
+
+        return view('mahasiswa.booking_detail', compact('booking'));
+    }
+
     public function cancel($id)
     {
         $booking = Booking::where('id_mahasiswa', auth()->id())->findOrFail($id);

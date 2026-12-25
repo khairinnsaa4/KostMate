@@ -88,21 +88,10 @@
                             </span>
                         </td>
                         <td class="px-6 py-4 text-right whitespace-nowrap space-x-2">
-                            <button type="button"
-                                onclick="openBookingDetail({{ json_encode([
-                                    'kost' => $booking->kamar->kost->nama_kost ?? '-',
-                                    'kamar' => $booking->kamar->tipe_kamar ?? $booking->kamar->nama_tipe ?? '-',
-                                    'tgl_booking' => $booking->waktu_booking->format('d M Y'),
-                                    'tgl_masuk' => $booking->tanggal_masuk->format('d M Y'),
-                                    'durasi' => $booking->durasi_sewa,
-                                    'penyewa' => $booking->nama_penyewa,
-                                    'hp' => $booking->no_hp_penyewa,
-                                    'status' => $booking->status_booking,
-                                    'kost_url' => $booking->kamar->kost ? route('kost.show', $booking->kamar->kost->id_kost) : '#',
-                                ]) }})"
-                                class="px-3.5 py-1.5 rounded-lg border border-cream-200 bg-white text-xs font-semibold text-stone-800 hover:bg-cream-100 transition">
+                            <a href="{{ route('mahasiswa.booking.show', $booking->id_booking) }}"
+                                class="inline-block px-3.5 py-1.5 rounded-lg border border-cream-200 bg-white text-xs font-semibold text-stone-800 hover:bg-cream-100 transition">
                                 Detail
-                            </button>
+                            </a>
                             @if($booking->status_booking === 'Menunggu Konfirmasi')
                                 <button type="button"
                                     onclick="openCancelModal('{{ route('mahasiswa.booking.cancel', $booking->id_booking) }}', '{{ addslashes($booking->kamar->kost->nama_kost ?? 'kost ini') }}')"

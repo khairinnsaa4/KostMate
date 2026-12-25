@@ -30,6 +30,7 @@ Route::middleware(['auth', 'role:mahasiswa'])->prefix('mahasiswa')->name('mahasi
     Route::get('/profil', [AuthController::class, 'profil'])->name('profil');
     Route::put('/profil', [AuthController::class, 'updateProfil'])->name('profil.update');
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings');
+    Route::get('/bookings/{id}', [BookingController::class, 'show'])->name('booking.show');
     Route::get('/booking/{id_kamar}', [BookingController::class, 'create'])->name('booking.create');
     Route::post('/booking/{id_kamar}', [BookingController::class, 'store'])->name('booking.store');
     Route::post('/booking/{id}/cancel', [BookingController::class, 'cancel'])->name('booking.cancel');
