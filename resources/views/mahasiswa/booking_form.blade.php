@@ -158,26 +158,6 @@
     </div>
 </div>
 
-<!-- Modal Booking Berhasil -->
-@if(session('booking_success'))
-<div id="suksesBookingModal" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-xl">
-        <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto mb-4">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-            </svg>
-        </div>
-        <h3 class="font-serif text-xl font-bold text-stone-900">Booking berhasil diajukan</h3>
-        <p class="text-xs text-stone-500 mt-2 leading-relaxed">
-            Status booking kamu: <strong class="text-stone-700">Menunggu Konfirmasi</strong>. Pemilik akan memproses pengajuanmu.
-        </p>
-        <a href="{{ route('mahasiswa.bookings') }}" class="block w-full mt-6 py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
-            Lihat Status Booking
-        </a>
-    </div>
-</div>
-@endif
-
 <script>
     const hargaPerBulan = {{ (int) $kamar->harga_sewa }};
     document.querySelectorAll('.durasi-radio').forEach(radio => {

@@ -90,6 +90,32 @@ class MahasiswaBookingDetailTest extends TestCase
         $this->assertDatabaseCount('booking', 1);
     }
 
+    public function test_booking_submission_redirects_to_the_created_booking_detail(): void
+    {
+        [$mahasiswa, $existingBooking] = $this->createBooking('Menunggu Konfirmasi');
+
+        $response = $this->actingAs($mahasiswa)
+            ->post(route('mahasiswa.booking.store', $existingBooking->id_kamar), [
+                'tanggal_masuk' => now()->addDay()->toDateString(),
+                'durasi_sewa' => '3 bulan',
+                'nama_penyewa' => $mahasiswa->nama,
+                'no_hp_penyewa' => $mahasiswa->no_hp,
+            ]);
+
+        $booking = Booking::where('id_mahasiswa', $mahasiswa->id_pengguna)
+            ->where('id_kamar', $existingBooking->id_kamar)
+            ->orderByDesc('id_booking')
+            ->firstOrFail();
+
+        $response->assertRedirect(route('mahasiswa.booking.show', $booking->id_booking));
+
+        $this->get(route('mahasiswa.booking.show', $booking->id_booking))
+            ->assertOk()
+            ->assertSee('Booking berhasil diajukan.')
+            ->assertSee('3 bulan')
+            ->assertSee('Rp 3.000.000');
+    }
+
     private function createBooking(string $status): array
     {
         $mahasiswa = Pengguna::create([

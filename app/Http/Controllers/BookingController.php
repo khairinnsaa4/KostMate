@@ -72,7 +72,7 @@ class BookingController extends Controller
             'no_hp_penyewa' => ['required', 'string', 'max:30'],
         ]);
 
-        Booking::create([
+        $booking = Booking::create([
             'id_mahasiswa' => auth()->id(),
             'id_kamar' => $kamar->id_kamar,
             'waktu_booking' => now(),
@@ -83,7 +83,8 @@ class BookingController extends Controller
             'status_booking' => 'Menunggu Konfirmasi',
         ]);
 
-        return back()->with('booking_success', true);
+        return redirect()->route('mahasiswa.booking.show', $booking->id_booking)
+            ->with('success', 'Booking berhasil diajukan.');
     }
 
     public function show($id)
