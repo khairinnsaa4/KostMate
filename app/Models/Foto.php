@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Services\KostPhotoStorage;
 use Illuminate\Database\Eloquent\Model;
 
 class Foto extends Model
 {
     protected $table = 'foto';
+
     protected $primaryKey = 'id_foto';
 
     protected $fillable = [
@@ -29,9 +31,14 @@ class Foto extends Model
 
     public function getUrlAttribute(): string
     {
+        if (str_starts_with($this->nama_file, 'cloudinary://')) {
+            return KostPhotoStorage::deliveryUrl($this->nama_file);
+        }
+
         if (str_starts_with($this->nama_file, 'http')) {
             return $this->nama_file;
         }
-        return asset('storage/' . $this->nama_file);
+
+        return asset('storage/'.$this->nama_file);
     }
 }

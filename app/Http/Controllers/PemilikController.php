@@ -7,9 +7,15 @@ use App\Models\Fasilitas;
 use App\Models\Foto;
 use App\Models\Kamar;
 use App\Models\Kost;
+use App\Services\KostPhotoStorage;
+use Cloudinary\Api\Exception\ApiError;
+use Cloudinary\Exception\ConfigurationException;
+use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use InvalidArgumentException;
+use RuntimeException;
 
 class PemilikController extends Controller
 {
@@ -243,12 +249,19 @@ class PemilikController extends Controller
             'keterangan' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $path = $request->file('foto')->store('kost_photos', 'public');
+        $photoStorage = app(KostPhotoStorage::class);
+        try {
+            $reference = $photoStorage->upload($request->file('foto'), $kost->id_kost);
+        } catch (ApiError|ConfigurationException|GuzzleException|InvalidArgumentException|RuntimeException $exception) {
+            report($exception);
+
+            return back()->withErrors(['foto' => 'Foto gagal diunggah. Periksa konfigurasi penyimpanan dan coba lagi.']);
+        }
 
         Foto::create([
             'id_kost' => $kost->id_kost,
             'jenis_foto' => $data['jenis_foto'],
-            'nama_file' => $path,
+            'nama_file' => $reference,
             'keterangan' => $data['keterangan'] ?? null,
         ]);
 
@@ -260,9 +273,18 @@ class PemilikController extends Controller
         $foto = Foto::whereHas('kost', fn ($q) => $q->where('id_pemilik', auth()->id()))
             ->findOrFail($id_foto);
 
-        if (!str_starts_with($foto->nama_file, 'http')) {
+        if (str_starts_with($foto->nama_file, 'cloudinary://')) {
+            try {
+                app(KostPhotoStorage::class)->delete($foto->nama_file);
+            } catch (ApiError|ConfigurationException|GuzzleException|InvalidArgumentException|RuntimeException $exception) {
+                report($exception);
+
+                return back()->withErrors(['foto' => 'Foto gagal dihapus dari penyimpanan. Coba lagi.']);
+            }
+        } elseif (!str_starts_with($foto->nama_file, 'http')) {
             Storage::disk('public')->delete($foto->nama_file);
         }
+
         $foto->delete();
 
         return back()->with('success', 'Foto berhasil dihapus.');
