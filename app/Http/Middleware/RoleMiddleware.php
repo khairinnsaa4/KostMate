@@ -22,7 +22,13 @@ class RoleMiddleware
         }
 
         if (!in_array($user->peran, $roles, true)) {
-            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+            $dashboardRoute = match ($user->peran) {
+                'admin' => 'admin.dashboard',
+                'pemilik' => 'pemilik.dashboard',
+                default => 'mahasiswa.dashboard',
+            };
+
+            return redirect()->route($dashboardRoute)->with('error', 'Anda tidak memiliki akses ke halaman tersebut.');
         }
 
         return $next($request);

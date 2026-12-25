@@ -95,8 +95,20 @@
                     <td class="px-6 py-4 text-stone-600 text-xs">{!! $highlight($p->email) !!}</td>
                     <td class="px-6 py-4 text-stone-600 text-xs">{{ $p->no_hp }}</td>
                     <td class="px-6 py-4">
-                        <span class="px-2.5 py-1 rounded-lg bg-cream-100 text-earth-700 text-xs font-semibold">
-                            {{ $p->peran === 'pemilik' ? 'Pemilik Kost' : ucfirst($p->peran) }}
+                        @php
+                            $roleBadge = match($p->peran) {
+                                'admin' => 'bg-purple-50 text-purple-700 border border-purple-200',
+                                'pemilik' => 'bg-amber-50 text-amber-800 border border-amber-200',
+                                default => 'bg-sky-50 text-sky-700 border border-sky-200',
+                            };
+                            $roleLabel = match($p->peran) {
+                                'admin' => 'Admin',
+                                'pemilik' => 'Pemilik Kost',
+                                default => 'Mahasiswa',
+                            };
+                        @endphp
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-semibold {{ $roleBadge }}">
+                            {{ $roleLabel }}
                         </span>
                     </td>
                     <td class="px-6 py-4">

@@ -203,7 +203,7 @@ class PemilikController extends Controller
             ->findOrFail($id_kamar);
 
         $data = $request->validate([
-            'jumlah_tersedia' => ['required', 'integer', 'min:0', 'lte:jumlah_kamar'],
+            'jumlah_tersedia' => ['required', 'integer', 'min:0', 'max:' . $kamar->jumlah_kamar],
             'harga_sewa' => ['required', 'numeric', 'min:0'],
         ]);
 
