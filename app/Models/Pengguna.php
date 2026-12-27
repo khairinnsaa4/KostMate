@@ -42,6 +42,17 @@ class Pengguna extends Authenticatable
         return $this->hasMany(Booking::class, 'id_mahasiswa', 'id_pengguna');
     }
 
+    public function favorits()
+    {
+        return $this->hasMany(Favorit::class, 'id_mahasiswa', 'id_pengguna');
+    }
+
+    public function favoritKosts()
+    {
+        return $this->belongsToMany(Kost::class, 'favorits', 'id_mahasiswa', 'id_kost')
+            ->withTimestamps();
+    }
+
     public function isAdmin(): bool
     {
         return $this->peran === 'admin';

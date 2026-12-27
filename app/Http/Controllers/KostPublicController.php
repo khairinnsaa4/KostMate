@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Fasilitas;
+use App\Models\Favorit;
 use App\Models\Kost;
 use Illuminate\Http\Request;
 
@@ -78,6 +79,13 @@ class KostPublicController extends Controller
             }
         }
 
-        return view('public.show', compact('kost'));
+        $isFavorited = false;
+        if (auth()->check() && auth()->user()->isMahasiswa()) {
+            $isFavorited = Favorit::where('id_mahasiswa', auth()->id())
+                ->where('id_kost', $kost->id_kost)
+                ->exists();
+        }
+
+        return view('public.show', compact('kost', 'isFavorited'));
     }
 }

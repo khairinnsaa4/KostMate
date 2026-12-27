@@ -109,9 +109,9 @@
                                             <p class="text-xs text-stone-400">Masuk sebagai Mahasiswa untuk booking.</p>
                                         @endif
                                     @else
-                                        <a href="{{ route('mahasiswa.booking.create', $kamar->id_kamar) }}" class="inline-block py-2 px-5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
+                                        <button type="button" onclick="openGuestLoginModal({{ $kamar->id_kamar }})" class="inline-block py-2 px-5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
                                             Pilih Kamar
-                                        </a>
+                                        </button>
                                     @endauth
                                 </div>
                             @endif
@@ -159,18 +159,34 @@
                 </div>
             </div>
 
+            @php
+                $firstAvailableKamar = $kost->kamars->first(fn ($k) => $k->cekKetersediaan());
+            @endphp
+
             @if($kost->kamars->count() > 1)
                 <div class="p-3.5 rounded-xl bg-cream-100 text-xs text-stone-600">
-                    Pilih tipe kamar di sebelah kiri untuk mulai booking.
+                    Pilih tipe kamar di sebelah kiri atau langsung klik Booking Kamar.
                 </div>
+            @endif
 
-                <a href="#pilihan-kamar" class="block w-full text-center py-3 rounded-xl bg-earth-600 text-white text-sm font-semibold hover:bg-earth-700 transition">
-                    Booking Kamar
-                </a>
-            @elseif($kost->kamars->count() === 1 && $kost->kamars->first()->cekKetersediaan())
-                <a href="{{ route('mahasiswa.booking.create', $kost->kamars->first()->id_kamar) }}" class="block w-full text-center py-3 rounded-xl bg-earth-600 text-white text-sm font-semibold hover:bg-earth-700 transition">
-                    Booking Kamar
-                </a>
+            @if($firstAvailableKamar)
+                @auth
+                    @if(auth()->user()->isMahasiswa())
+                        <a href="{{ route('mahasiswa.booking.create', $firstAvailableKamar->id_kamar) }}" class="block w-full text-center py-3 rounded-xl bg-earth-600 text-white text-sm font-semibold hover:bg-earth-700 transition">
+                            Booking Kamar
+                        </a>
+                    @else
+                        <p class="text-xs text-stone-400 text-center">Masuk sebagai Mahasiswa untuk booking.</p>
+                    @endif
+                @else
+                    <button type="button" onclick="openGuestLoginModal({{ $firstAvailableKamar->id_kamar }})" class="block w-full text-center py-3 rounded-xl bg-earth-600 text-white text-sm font-semibold hover:bg-earth-700 transition">
+                        Booking Kamar
+                    </button>
+                @endauth
+            @else
+                <span class="block w-full text-center py-3 rounded-xl bg-stone-200 text-stone-500 text-sm font-semibold cursor-not-allowed">
+                    Kamar Penuh
+                </span>
             @endif
 
             @php
@@ -178,19 +194,39 @@
                 if (str_starts_with($waNumber, '0')) {
                     $waNumber = '62' . substr($waNumber, 1);
                 }
+                $displayPhone = $kost->no_whatsapp ?: ($kost->pemilik->no_hp ?? '-');
             @endphp
-            <button type="button" onclick="openHubungiModal()"
-               class="block w-full text-center py-2.5 rounded-xl border border-cream-200 text-stone-700 text-sm font-semibold hover:bg-cream-100 transition">
-                Hubungi Pemilik
-            </button>
+            @auth
+                <button type="button" onclick="openHubungiModal()"
+                   class="block w-full text-center py-2.5 rounded-xl border border-cream-200 text-stone-700 text-sm font-semibold hover:bg-cream-100 transition">
+                    Hubungi Pemilik
+                </button>
+            @else
+                <button type="button" onclick="openGuestLoginModal()"
+                   class="block w-full text-center py-2.5 rounded-xl border border-cream-200 text-stone-700 text-sm font-semibold hover:bg-cream-100 transition">
+                    Hubungi Pemilik
+                </button>
+            @endauth
 
-            <button type="button" onclick="openFavoritModal()"
-               class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-cream-200 text-stone-700 text-sm font-semibold hover:bg-cream-100 transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-                </svg>
-                Simpan ke Favorit
-            </button>
+            @auth
+                @if(auth()->user()->isMahasiswa())
+                    <button type="button" id="favoritBtn" onclick="toggleFavorit({{ $kost->id_kost }})"
+                       class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border {{ $isFavorited ? 'border-earth-600 bg-cream-50 text-earth-700' : 'border-cream-200 text-stone-700' }} text-sm font-semibold hover:bg-cream-100 transition">
+                        <svg id="favoritIcon" class="w-4 h-4 {{ $isFavorited ? 'fill-red-500 text-red-500' : '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                        </svg>
+                        <span id="favoritBtnLabel">{{ $isFavorited ? 'Tersimpan di Favorit' : 'Simpan ke Favorit' }}</span>
+                    </button>
+                @endif
+            @else
+                <button type="button" onclick="openGuestLoginModal()"
+                   class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-cream-200 text-stone-700 text-sm font-semibold hover:bg-cream-100 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                    </svg>
+                    Simpan ke Favorit
+                </button>
+            @endauth
 
             <p class="text-[11px] text-center text-stone-400">Pembayaran dilakukan langsung dengan pemilik kost.</p>
         </aside>
@@ -215,7 +251,7 @@
             </div>
             <div class="py-3 flex items-center justify-between">
                 <span class="text-stone-500">WhatsApp / HP</span>
-                <strong class="text-stone-900">0812-3456-7801</strong>
+                <strong class="text-stone-900">{{ $displayPhone }}</strong>
             </div>
             <div class="py-3 flex items-center justify-between">
                 <span class="text-stone-500">Jam respon</span>
@@ -259,7 +295,56 @@
     </div>
 </div>
 
+<!-- Modal Masuk untuk Melanjutkan (Guest) -->
+<div id="guestLoginModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-xl relative">
+        <button type="button" onclick="closeGuestLoginModal()" aria-label="Tutup"
+            class="absolute top-4 right-4 w-8 h-8 rounded-full border border-cream-200 text-stone-500 hover:bg-cream-100 flex items-center justify-center">&times;</button>
+        <div class="w-12 h-12 rounded-full bg-cream-100 text-earth-700 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+            </svg>
+        </div>
+        <h3 class="font-serif text-xl font-bold text-stone-900">Masuk untuk melanjutkan</h3>
+        <p class="text-xs text-stone-500 mt-2 leading-relaxed">
+            Kamu perlu masuk atau membuat akun mahasiswa untuk mengajukan booking dan menghubungi pemilik kost.
+        </p>
+        <p class="text-[11px] text-stone-400 mt-2">
+            Mencari dan melihat detail kost tetap bisa tanpa akun.
+        </p>
+        <div class="grid grid-cols-2 gap-3 mt-6">
+            <a id="guestRegisterLink" href="{{ route('register') }}" class="py-2.5 rounded-xl border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-50 transition text-center">
+                Daftar Akun
+            </a>
+            <a id="guestLoginLink" href="{{ route('login') }}" class="py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition text-center">
+                Masuk
+            </a>
+        </div>
+    </div>
+</div>
+
 <script>
+    function openGuestLoginModal(kamarId = null) {
+        const regLink = document.getElementById('guestRegisterLink');
+        const logLink = document.getElementById('guestLoginLink');
+        const baseReg = "{{ route('register') }}";
+        const baseLog = "{{ route('login') }}";
+        if (kamarId) {
+            regLink.href = baseReg + '?booking_kamar=' + encodeURIComponent(kamarId);
+            logLink.href = baseLog + '?booking_kamar=' + encodeURIComponent(kamarId);
+        } else {
+            regLink.href = baseReg;
+            logLink.href = baseLog;
+        }
+        const m = document.getElementById('guestLoginModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+    }
+    function closeGuestLoginModal() {
+        const m = document.getElementById('guestLoginModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }
     function openHubungiModal() {
         const m = document.getElementById('hubungiModal');
         m.classList.remove('hidden');
@@ -279,6 +364,36 @@
         const m = document.getElementById('favoritModal');
         m.classList.add('hidden');
         m.classList.remove('flex');
+    }
+    async function toggleFavorit(kostId) {
+        try {
+            const res = await fetch("{{ url('/mahasiswa/favorit') }}/" + kostId, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                },
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            const btn = document.getElementById('favoritBtn');
+            const icon = document.getElementById('favoritIcon');
+            const label = document.getElementById('favoritBtnLabel');
+            if (data.saved) {
+                btn.classList.add('border-earth-600', 'bg-cream-50', 'text-earth-700');
+                btn.classList.remove('border-cream-200', 'text-stone-700');
+                icon.classList.add('fill-red-500', 'text-red-500');
+                label.textContent = 'Tersimpan di Favorit';
+                openFavoritModal();
+            } else {
+                btn.classList.remove('border-earth-600', 'bg-cream-50', 'text-earth-700');
+                btn.classList.add('border-cream-200', 'text-stone-700');
+                icon.classList.remove('fill-red-500', 'text-red-500');
+                label.textContent = 'Simpan ke Favorit';
+            }
+        } catch (e) {
+            console.error(e);
+        }
     }
 </script>
 @endsection

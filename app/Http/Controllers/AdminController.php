@@ -37,8 +37,26 @@ class AdminController extends Controller
 
     public function verifikasi(Request $request)
     {
+        $activeStatus = $request->get('status', 'Menunggu Verifikasi');
+        if (!in_array($activeStatus, ['Menunggu Verifikasi', 'Terverifikasi', 'Perlu Perbaikan'], true)) {
+            $activeStatus = 'Menunggu Verifikasi';
+        }
+
+        if ($request->filled('kost') && !$request->filled('status')) {
+            $requestedKost = Kost::find($request->integer('kost'));
+            if ($requestedKost && in_array($requestedKost->status_verifikasi, ['Menunggu Verifikasi', 'Terverifikasi', 'Perlu Perbaikan'], true)) {
+                $activeStatus = $requestedKost->status_verifikasi;
+            }
+        }
+
+        $counts = [
+            'Menunggu Verifikasi' => Kost::where('status_verifikasi', 'Menunggu Verifikasi')->count(),
+            'Terverifikasi' => Kost::where('status_verifikasi', 'Terverifikasi')->count(),
+            'Perlu Perbaikan' => Kost::where('status_verifikasi', 'Perlu Perbaikan')->count(),
+        ];
+
         $antrean = Kost::with(['pemilik', 'fotos', 'kamars', 'fasilitas'])
-            ->where('status_verifikasi', 'Menunggu Verifikasi')
+            ->where('status_verifikasi', $activeStatus)
             ->latest()
             ->get();
 
@@ -46,7 +64,7 @@ class AdminController extends Controller
             ? $antrean->firstWhere('id_kost', $request->kost) ?? $antrean->first()
             : $antrean->first();
 
-        return view('admin.verifikasi', compact('antrean', 'selected'));
+        return view('admin.verifikasi', compact('antrean', 'selected', 'activeStatus', 'counts'));
     }
 
     public function setujuKost($id)
@@ -69,14 +87,19 @@ class AdminController extends Controller
         ]);
 
         $kost = Kost::findOrFail($id);
+        $wasVerified = $kost->status_verifikasi === 'Terverifikasi';
         $kost->update([
             'status_verifikasi' => 'Perlu Perbaikan',
             'status_tayang' => 'Nonaktif',
             'catatan_admin' => $data['catatan_admin'],
         ]);
 
-        return redirect()->route('admin.verifikasi')
-            ->with('success', "Kost '{$kost->nama_kost}' dikembalikan ke pemilik untuk perbaikan.");
+        $msg = $wasVerified
+            ? "Verifikasi kost '{$kost->nama_kost}' dicabut dan dikembalikan ke pemilik untuk perbaikan."
+            : "Kost '{$kost->nama_kost}' dikembalikan ke pemilik untuk perbaikan.";
+
+        return redirect()->route('admin.verifikasi', ['status' => $request->input('redirect_status', 'Menunggu Verifikasi')])
+            ->with('success', $msg);
     }
 
     public function kostList(Request $request)

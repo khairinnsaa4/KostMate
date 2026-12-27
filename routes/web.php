@@ -27,8 +27,11 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::middleware(['auth', 'role:mahasiswa'])->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
     Route::get('/dashboard', [BookingController::class, 'dashboard'])->name('dashboard');
     Route::get('/favorit', [BookingController::class, 'favorit'])->name('favorit');
+    Route::post('/favorit/{id_kost}', [BookingController::class, 'toggleFavorit'])->name('favorit.toggle');
+    Route::delete('/favorit/{id_kost}', [BookingController::class, 'destroyFavorit'])->name('favorit.destroy');
     Route::get('/profil', [AuthController::class, 'profil'])->name('profil');
     Route::put('/profil', [AuthController::class, 'updateProfil'])->name('profil.update');
+    Route::put('/profil/password', [AuthController::class, 'updatePassword'])->name('profil.password');
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings');
     Route::get('/bookings/{id}', [BookingController::class, 'show'])->name('booking.show');
     Route::get('/booking/{id_kamar}', [BookingController::class, 'create'])->name('booking.create');
@@ -44,6 +47,7 @@ Route::middleware(['auth', 'role:pemilik'])->prefix('pemilik')->name('pemilik.')
     Route::get('/kamar', [PemilikController::class, 'kamarList'])->name('kamar');
     Route::get('/profil', [PemilikController::class, 'profil'])->name('profil');
     Route::put('/profil', [PemilikController::class, 'updateProfil'])->name('profil.update');
+    Route::put('/profil/password', [AuthController::class, 'updatePassword'])->name('profil.password');
     Route::get('/kost/create', [PemilikController::class, 'createKost'])->name('kost.create');
     Route::post('/kost', [PemilikController::class, 'storeKost'])->name('kost.store');
     Route::get('/kost/{id}', [PemilikController::class, 'showKost'])->name('kost.show');
@@ -59,6 +63,7 @@ Route::middleware(['auth', 'role:pemilik'])->prefix('pemilik')->name('pemilik.')
     Route::delete('/foto/{id_foto}', [PemilikController::class, 'destroyFoto'])->name('foto.destroy');
 
     Route::get('/bookings', [PemilikController::class, 'bookings'])->name('bookings');
+    Route::get('/bookings/{id}', [PemilikController::class, 'bookingDetail'])->name('booking.show');
     Route::post('/booking/{id}/terima', [PemilikController::class, 'terimaBooking'])->name('booking.terima');
     Route::post('/booking/{id}/tolak', [PemilikController::class, 'tolakBooking'])->name('booking.tolak');
 });

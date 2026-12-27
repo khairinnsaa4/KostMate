@@ -56,7 +56,13 @@ class PemilikController extends Controller
 
     public function profil()
     {
-        return view('pemilik.profil', ['user' => auth()->user()]);
+        $user = auth()->user();
+        $kosts = Kost::with('kamars')->where('id_pemilik', $user->id_pengguna)->get();
+        $totalKost = $kosts->count();
+        $totalKamar = $kosts->sum(fn ($k) => $k->kamars->sum('jumlah_kamar'));
+        $totalBooking = Booking::whereHas('kamar.kost', fn ($q) => $q->where('id_pemilik', $user->id_pengguna))->count();
+
+        return view('pemilik.profil', compact('user', 'totalKost', 'totalKamar', 'totalBooking'));
     }
 
     public function updateProfil(Request $request)
@@ -64,7 +70,15 @@ class PemilikController extends Controller
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
             'no_hp' => ['required', 'string', 'max:30'],
+            'foto_profil' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ]);
+
+        if ($request->hasFile('foto_profil')) {
+            $data['foto_profil'] = $request->file('foto_profil')->store('profil', 'public');
+        } else {
+            unset($data['foto_profil']);
+        }
+
         auth()->user()->update($data);
         return back()->with('success', 'Profil berhasil diperbarui.');
     }
@@ -299,6 +313,15 @@ class PemilikController extends Controller
             ->get();
 
         return view('pemilik.bookings', compact('bookings'));
+    }
+
+    public function bookingDetail($id)
+    {
+        $booking = Booking::with(['kamar.kost.fotos', 'mahasiswa'])
+            ->whereHas('kamar.kost', fn ($q) => $q->where('id_pemilik', auth()->id()))
+            ->findOrFail($id);
+
+        return view('pemilik.booking_detail', compact('booking'));
     }
 
     public function terimaBooking($id)

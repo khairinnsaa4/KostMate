@@ -14,6 +14,7 @@
     $initials = collect(explode(' ', trim($user->nama)))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('');
     $totalBooking = \App\Models\Booking::where('id_mahasiswa', $user->id_pengguna)->count();
     $aktifBooking = \App\Models\Booking::where('id_mahasiswa', $user->id_pengguna)->whereIn('status_booking', ['Menunggu Konfirmasi', 'Dikonfirmasi'])->count();
+    $favoritCount = \App\Models\Favorit::where('id_mahasiswa', $user->id_pengguna)->count();
 @endphp
 
 <div class="flex flex-wrap items-center justify-between gap-4 mb-7">
@@ -56,7 +57,7 @@
                 <div class="text-[11px] text-stone-400">Aktif</div>
             </div>
             <div>
-                <div class="text-lg font-bold text-stone-900">2</div>
+                <div class="text-lg font-bold text-stone-900">{{ $favoritCount }}</div>
                 <div class="text-[11px] text-stone-400">Favorit</div>
             </div>
         </div>
@@ -98,7 +99,7 @@
                     <strong class="text-sm text-stone-900 block">Password</strong>
                     <span class="text-xs text-stone-400">Gunakan password yang kuat untuk melindungi akunmu</span>
                 </div>
-                <button type="button" onclick="alert('Fitur ubah password dapat diakses melalui form edit profil atau hubungi admin.')"
+                <button type="button" onclick="openPasswordModal()"
                     class="px-4 py-2 rounded-xl border border-cream-200 bg-white text-xs font-semibold text-stone-800 hover:bg-cream-50 transition whitespace-nowrap">
                     Ubah Password
                 </button>
@@ -138,12 +139,9 @@
                 <strong class="text-sm text-stone-900 block">Keluar dari akun</strong>
                 <span class="text-xs text-stone-400">Kamu perlu masuk lagi untuk mengajukan booking</span>
             </div>
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="px-4 py-2 rounded-xl bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 transition">
-                    Keluar
-                </button>
-            </form>
+            <button type="button" onclick="openKeluarModal()" class="px-4 py-2 rounded-xl bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 transition">
+                Keluar
+            </button>
         </div>
     </div>
 </div>
@@ -203,6 +201,60 @@
     </div>
 </div>
 
+<!-- Modal Ubah Password -->
+<div id="ubahPasswordModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+        <div class="flex items-center justify-between pb-4 border-b border-cream-200 mb-4">
+            <div>
+                <h3 class="font-serif text-xl font-bold text-stone-900">Ubah password</h3>
+                <p class="text-xs text-stone-500 mt-0.5">Gunakan minimal 8 karakter dengan kombinasi huruf dan angka.</p>
+            </div>
+            <button type="button" onclick="closePasswordModal()" class="w-8 h-8 rounded-full border border-cream-200 text-stone-500 hover:bg-cream-100">&times;</button>
+        </div>
+        <form action="{{ route('mahasiswa.profil.password') }}" method="POST" class="space-y-4">
+            @csrf
+            @method('PUT')
+            <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1.5">Password lama</label>
+                <input type="password" name="current_password" required placeholder="••••••••"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-cream-200 text-sm focus:outline-none focus:border-earth-600">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1.5">Password baru</label>
+                <input type="password" name="password" required minlength="8" placeholder="Minimal 8 karakter"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-cream-200 text-sm focus:outline-none focus:border-earth-600">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1.5">Konfirmasi password baru</label>
+                <input type="password" name="password_confirmation" required minlength="8" placeholder="Ulangi password baru"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-cream-200 text-sm focus:outline-none focus:border-earth-600">
+            </div>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closePasswordModal()" class="px-4 py-2 rounded-xl border border-cream-200 text-xs font-semibold text-stone-700">Batal</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700">Simpan Password</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Keluar dari Akun -->
+<div id="keluarModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-7 shadow-xl text-center">
+        <div class="w-12 h-12 rounded-full bg-red-50 text-red-700 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
+            </svg>
+        </div>
+        <h3 class="font-serif text-lg font-bold text-stone-900">Keluar dari akun?</h3>
+        <p class="text-xs text-stone-500 mt-2 mb-6">Kamu perlu masuk lagi untuk mengajukan booking dan melihat riwayat.</p>
+        <form action="{{ route('logout') }}" method="POST" class="flex gap-3">
+            @csrf
+            <button type="button" onclick="closeKeluarModal()" class="flex-1 py-2.5 rounded-xl border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-50">Batal</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-red-700 text-white text-xs font-semibold hover:bg-red-800">Ya, Keluar</button>
+        </form>
+    </div>
+</div>
+
 <script>
     function openEditProfilModal() {
         const m = document.getElementById('editProfilModal');
@@ -211,6 +263,26 @@
     }
     function closeEditProfilModal() {
         const m = document.getElementById('editProfilModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }
+    function openPasswordModal() {
+        const m = document.getElementById('ubahPasswordModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+    }
+    function closePasswordModal() {
+        const m = document.getElementById('ubahPasswordModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }
+    function openKeluarModal() {
+        const m = document.getElementById('keluarModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+    }
+    function closeKeluarModal() {
+        const m = document.getElementById('keluarModal');
         m.classList.add('hidden');
         m.classList.remove('flex');
     }

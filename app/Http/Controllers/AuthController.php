@@ -10,14 +10,28 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    public function showLogin(Request $request)
+    private function resolveBookingKamar(Request $request): ?Kamar
     {
-        $bookingKamar = null;
+        if ($request->filled('booking_kamar')) {
+            $kamar = Kamar::with('kost')->find($request->integer('booking_kamar'));
+            if ($kamar) {
+                $request->session()->put('url.intended', route('mahasiswa.booking.create', $kamar->id_kamar));
+                return $kamar;
+            }
+        }
+
         $intendedPath = parse_url((string) $request->session()->get('url.intended'), PHP_URL_PATH);
 
         if (is_string($intendedPath) && preg_match('#/mahasiswa/booking/([0-9]+)$#', $intendedPath, $matches)) {
-            $bookingKamar = Kamar::with('kost')->find($matches[1]);
+            return Kamar::with('kost')->find($matches[1]);
         }
+
+        return null;
+    }
+
+    public function showLogin(Request $request)
+    {
+        $bookingKamar = $this->resolveBookingKamar($request);
 
         return view('auth.login', compact('bookingKamar'));
     }
@@ -53,9 +67,11 @@ class AuthController extends Controller
         };
     }
 
-    public function showRegister()
+    public function showRegister(Request $request)
     {
-        return view('auth.register');
+        $bookingKamar = $this->resolveBookingKamar($request);
+
+        return view('auth.register', compact('bookingKamar'));
     }
 
     public function register(Request $request)
@@ -119,5 +135,25 @@ class AuthController extends Controller
         $user->update($data);
 
         return back()->with('success', 'Profil berhasil diperbarui.');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $data = $request->validate([
+            'current_password' => ['required'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $user = auth()->user();
+
+        if (!Hash::check($data['current_password'], $user->password_hash)) {
+            return back()->withErrors(['current_password' => 'Password lama tidak sesuai.']);
+        }
+
+        $user->update([
+            'password_hash' => Hash::make($data['password']),
+        ]);
+
+        return back()->with('success', 'Password berhasil diperbarui.');
     }
 }

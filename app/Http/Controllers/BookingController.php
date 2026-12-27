@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\Favorit;
 use App\Models\Kamar;
+use App\Models\Kost;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
@@ -37,8 +39,52 @@ class BookingController extends Controller
 
     public function favorit()
     {
-        $favorits = \App\Models\Kost::tayang()->with(['fotos', 'kamars', 'fasilitas'])->latest()->take(2)->get();
+        $favorits = auth()->user()
+            ->favoritKosts()
+            ->tayang()
+            ->with(['fotos', 'kamars', 'fasilitas'])
+            ->latest('favorits.created_at')
+            ->get();
+
         return view('mahasiswa.favorit', compact('favorits'));
+    }
+
+    public function toggleFavorit(Request $request, $id_kost)
+    {
+        $kost = Kost::tayang()->findOrFail($id_kost);
+        $userId = auth()->id();
+
+        $existing = Favorit::where('id_mahasiswa', $userId)
+            ->where('id_kost', $kost->id_kost)
+            ->first();
+
+        if ($existing) {
+            $existing->delete();
+            $saved = false;
+            $message = 'Kost dihapus dari daftar favorit.';
+        } else {
+            Favorit::create([
+                'id_mahasiswa' => $userId,
+                'id_kost' => $kost->id_kost,
+            ]);
+            $saved = true;
+            $message = 'Kost disimpan ke daftar favorit.';
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['saved' => $saved, 'message' => $message]);
+        }
+
+        return back()->with('success', $message);
+    }
+
+    public function destroyFavorit($id_kost)
+    {
+        Favorit::where('id_mahasiswa', auth()->id())
+            ->where('id_kost', $id_kost)
+            ->delete();
+
+        return back()->with('success', 'Kost dihapus dari daftar favorit.');
     }
 
     public function create($id_kamar)

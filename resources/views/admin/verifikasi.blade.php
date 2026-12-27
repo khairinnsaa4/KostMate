@@ -10,14 +10,34 @@
 @endsection
 
 @section('content')
-<div class="mb-7">
+<div class="mb-6">
     <h1 class="font-serif text-3xl font-bold text-stone-900">Verifikasi Kost</h1>
     <p class="text-sm text-stone-500 mt-1">Periksa kelengkapan data sebelum kost ditayangkan.</p>
 </div>
 
+@php
+    $verifTabs = [
+        'Menunggu Verifikasi' => 'Menunggu Verifikasi',
+        'Terverifikasi' => 'Terverifikasi',
+        'Perlu Perbaikan' => 'Perlu Perbaikan',
+    ];
+@endphp
+
+<!-- Status Tabs -->
+<div class="flex flex-wrap items-center gap-6 border-b border-cream-200 mb-6 text-xs">
+    @foreach($verifTabs as $statusKey => $label)
+        @php $isTabActive = ($activeStatus ?? 'Menunggu Verifikasi') === $statusKey; @endphp
+        <a href="{{ route('admin.verifikasi', ['status' => $statusKey]) }}"
+           class="pb-3 flex items-center gap-2 border-b-2 transition font-semibold {{ $isTabActive ? 'border-earth-600 text-stone-900' : 'border-transparent text-stone-500 hover:text-stone-800' }}">
+            <span>{{ $label }}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] bg-cream-100 text-stone-600">{{ $counts[$statusKey] ?? 0 }}</span>
+        </a>
+    @endforeach
+</div>
+
 @if($antrean->isEmpty())
     <div class="bg-white rounded-2xl border border-cream-200 p-12 text-center text-stone-400 text-sm">
-        Tidak ada kost yang menunggu verifikasi saat ini.
+        Tidak ada kost dengan status {{ strtolower($activeStatus ?? 'menunggu verifikasi') }} saat ini.
     </div>
 @else
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -25,7 +45,7 @@
         <div class="space-y-3">
             @foreach($antrean as $item)
                 @php $isActive = $selected && $selected->id_kost === $item->id_kost; @endphp
-                <a href="{{ route('admin.verifikasi', ['kost' => $item->id_kost]) }}"
+                <a href="{{ route('admin.verifikasi', ['status' => $activeStatus, 'kost' => $item->id_kost]) }}"
                    class="block p-4 rounded-2xl border transition {{ $isActive ? 'bg-cream-100 border-earth-600' : 'bg-white border-cream-200 hover:bg-cream-50' }}">
                     <strong class="text-sm text-stone-900 block">{{ $item->nama_kost }}</strong>
                     <span class="text-xs text-stone-500">{{ $item->pemilik->nama ?? '-' }} &middot; Kec. {{ $item->kecamatan }}</span>
@@ -43,10 +63,24 @@
                             Diajukan oleh {{ $selected->pemilik->nama ?? '-' }} &middot; {{ $selected->created_at->format('d M Y') }}
                         </p>
                     </div>
-                    <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold">
+                    @php
+                        $vBadge = match($selected->status_verifikasi) {
+                            'Terverifikasi' => 'bg-emerald-50 text-emerald-700',
+                            'Perlu Perbaikan' => 'bg-red-50 text-red-700',
+                            default => 'bg-amber-50 text-amber-700',
+                        };
+                    @endphp
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $vBadge }}">
                         &bull; {{ $selected->status_verifikasi }}
                     </span>
                 </div>
+
+                @if($selected->status_verifikasi === 'Perlu Perbaikan' && $selected->catatan_admin)
+                    <div class="mb-5 p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800">
+                        <strong class="block mb-1">Alasan dari admin:</strong>
+                        <span>{{ $selected->catatan_admin }}</span>
+                    </div>
+                @endif
 
                 <!-- 3-Photo Strip -->
                 @if($selected->fotos->isNotEmpty())
@@ -94,41 +128,69 @@
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-4 border-t border-cream-200">
-                    <button type="button" onclick="openKembalikanModal()"
-                        class="px-5 py-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 transition">
-                        Kembalikan untuk Perbaikan
-                    </button>
-
-                    <form action="{{ route('admin.kost.setuju', $selected->id_kost) }}" method="POST">
-                        @csrf
-                        <button type="submit" class="w-full px-6 py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
-                            &#10003; Setujui
+                    @if($selected->status_verifikasi === 'Menunggu Verifikasi')
+                        <button type="button" onclick="openKembalikanModal('Kembalikan untuk Perbaikan', 'Tuliskan catatan perbaikan agar pemilik dapat melengkapi data {{ addslashes($selected->nama_kost) }}.', 'Kirim Catatan', 'Menunggu Verifikasi')"
+                            class="px-5 py-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 transition">
+                            Kembalikan untuk Perbaikan
                         </button>
-                    </form>
+
+                        <form action="{{ route('admin.kost.setuju', $selected->id_kost) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="w-full px-6 py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
+                                &#10003; Setujui
+                            </button>
+                        </form>
+                    @elseif($selected->status_verifikasi === 'Terverifikasi')
+                        <button type="button" onclick="openKembalikanModal('Cabut verifikasi kost ini?', '{{ addslashes($selected->nama_kost) }} akan kembali berstatus Perlu Perbaikan, otomatis berhenti tayang, dan pemilik menerima notifikasi.', 'Cabut Verifikasi', 'Terverifikasi')"
+                            class="px-5 py-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 transition">
+                            Cabut Verifikasi
+                        </button>
+                        <a href="{{ route('admin.kost.detail', $selected->id_kost) }}"
+                            class="px-5 py-2.5 rounded-xl border border-cream-200 bg-white text-stone-700 text-xs font-semibold hover:bg-cream-100 transition text-center">
+                            Lihat Detail Kost
+                        </a>
+                    @else
+                        <button type="button" onclick="openKembalikanModal('Ubah catatan perbaikan', 'Catatan baru akan terlihat oleh pemilik di halaman kostnya.', 'Simpan Catatan', 'Perlu Perbaikan', '{{ addslashes($selected->catatan_admin ?? '') }}')"
+                            class="px-5 py-2.5 rounded-xl border border-cream-200 bg-white text-stone-700 text-xs font-semibold hover:bg-cream-100 transition">
+                            Ubah Catatan
+                        </button>
+                        <form action="{{ route('admin.kost.setuju', $selected->id_kost) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="w-full px-6 py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
+                                &#10003; Setujui &amp; Tayangkan
+                            </button>
+                        </form>
+                    @endif
                 </div>
             </div>
 
-            <!-- Modal Kembalikan untuk Perbaikan -->
+            <!-- Modal Kembalikan / Cabut Verifikasi / Ubah Catatan -->
             <div id="kembalikanModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
                 <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
-                    <h3 class="font-serif text-xl font-bold text-stone-900">Kembalikan untuk Perbaikan</h3>
-                    <p class="text-xs text-stone-500 mt-1 mb-4">Tuliskan catatan perbaikan agar pemilik dapat melengkapi data {{ $selected->nama_kost }}.</p>
+                    <h3 id="km-title" class="font-serif text-xl font-bold text-stone-900">Kembalikan untuk Perbaikan</h3>
+                    <p id="km-desc" class="text-xs text-stone-500 mt-1 mb-4">Tuliskan catatan perbaikan agar pemilik dapat melengkapi data {{ $selected->nama_kost }}.</p>
 
                     <form action="{{ route('admin.kost.kembalikan', $selected->id_kost) }}" method="POST">
                         @csrf
-                        <textarea name="catatan_admin" rows="4" required placeholder="Contoh: Mohon perbarui foto kamar dan tambahkan tautan Google Maps yang valid."
+                        <input type="hidden" name="redirect_status" id="km-redirect" value="{{ $activeStatus ?? 'Menunggu Verifikasi' }}">
+                        <textarea id="km-textarea" name="catatan_admin" rows="4" required placeholder="Contoh: Mohon perbarui foto kamar dan tambahkan tautan Google Maps yang valid."
                             class="w-full px-3.5 py-2.5 rounded-xl border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-earth-600/30 focus:border-earth-600 mb-4"></textarea>
 
                         <div class="flex justify-end gap-2.5">
                             <button type="button" onclick="closeKembalikanModal()" class="px-4 py-2 rounded-xl border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-50">Batal</button>
-                            <button type="submit" class="px-4 py-2 rounded-xl bg-red-700 text-white text-xs font-semibold hover:bg-red-800">Kirim Catatan</button>
+                            <button id="km-submit" type="submit" class="px-4 py-2 rounded-xl bg-red-700 text-white text-xs font-semibold hover:bg-red-800">Kirim Catatan</button>
                         </div>
                     </form>
                 </div>
             </div>
 
             <script>
-                function openKembalikanModal() {
+                function openKembalikanModal(title, desc, btnLabel, redirectStatus, initialNote = '') {
+                    document.getElementById('km-title').textContent = title;
+                    document.getElementById('km-desc').textContent = desc;
+                    document.getElementById('km-submit').textContent = btnLabel;
+                    document.getElementById('km-redirect').value = redirectStatus || 'Menunggu Verifikasi';
+                    document.getElementById('km-textarea').value = initialNote;
                     const m = document.getElementById('kembalikanModal');
                     m.classList.remove('hidden');
                     m.classList.add('flex');
