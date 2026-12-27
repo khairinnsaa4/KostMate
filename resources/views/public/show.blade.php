@@ -80,6 +80,12 @@
                                         @endif
                                     </div>
                                     <p class="text-xs text-stone-500 mt-1">
+                                        @if($kamar->ukuran_kamar)
+                                            {{ $kamar->ukuran_kamar }} &middot;
+                                        @endif
+                                        {{ $kamar->deskripsi_singkat ?: '' }}
+                                    </p>
+                                    <p class="text-xs text-stone-500 mt-1">
                                         {{ $kamar->fasilitas->pluck('nama_fasilitas')->implode(' · ') ?: 'Fasilitas standar kamar' }}
                                     </p>
                                 </div>
@@ -103,7 +109,7 @@
                                             <p class="text-xs text-stone-400">Masuk sebagai Mahasiswa untuk booking.</p>
                                         @endif
                                     @else
-                                        <a href="{{ route('login') }}" class="inline-block py-2 px-5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
+                                        <a href="{{ route('mahasiswa.booking.create', $kamar->id_kamar) }}" class="inline-block py-2 px-5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
                                             Pilih Kamar
                                         </a>
                                     @endauth
@@ -113,6 +119,7 @@
                     @endforeach
                 </div>
             </div>
+            @endif
 
             <!-- Lokasi -->
             <div class="pt-4 border-t border-cream-200">
@@ -140,7 +147,6 @@
                     </div>
                 </div>
             </div>
-            @endif
         </div>
 
         <!-- Sticky Right Card -->

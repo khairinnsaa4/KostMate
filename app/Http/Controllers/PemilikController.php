@@ -183,25 +183,26 @@ class PemilikController extends Controller
 
         $data = $request->validate([
             'tipe_kamar' => ['required', 'string', 'max:255'],
+            'ukuran_kamar' => ['required', 'string', 'max:50'],
             'harga_sewa' => ['required', 'numeric', 'min:0'],
+            'deskripsi_singkat' => ['required', 'string', 'max:500'],
             'jumlah_kamar' => ['required', 'integer', 'min:1'],
-            'jumlah_tersedia' => ['required', 'integer', 'min:0', 'lte:jumlah_kamar'],
-            'fasilitas' => ['nullable', 'array'],
-            'fasilitas.*' => ['integer', 'exists:fasilitas,id_fasilitas'],
+            'fasilitas_kamar' => ['nullable', 'array'],
+            'fasilitas_kamar.*' => ['integer', 'exists:fasilitas,id_fasilitas'],
         ]);
 
         $kamar = Kamar::create([
             'id_kost' => $kost->id_kost,
             'tipe_kamar' => $data['tipe_kamar'],
+            'ukuran_kamar' => $data['ukuran_kamar'],
             'harga_sewa' => $data['harga_sewa'],
+            'deskripsi_singkat' => $data['deskripsi_singkat'],
             'jumlah_kamar' => $data['jumlah_kamar'],
-            'jumlah_tersedia' => $data['jumlah_tersedia'],
+            'jumlah_tersedia' => $data['jumlah_kamar'],
             'waktu_pembaruan' => now(),
         ]);
 
-        if (!empty($data['fasilitas'])) {
-            $kamar->fasilitas()->sync($data['fasilitas']);
-        }
+        $kamar->fasilitas()->sync($data['fasilitas_kamar'] ?? []);
 
         return back()->with('success', 'Kamar berhasil ditambahkan.');
     }

@@ -134,26 +134,68 @@
                 @endforeach
             </div>
 
-            <form action="{{ route('pemilik.kamar.store', $kost->id_kost) }}" method="POST" class="border-t border-cream-200 pt-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <form action="{{ route('pemilik.kamar.store', $kost->id_kost) }}" method="POST" class="border-t border-cream-200 pt-5 space-y-4">
                 @csrf
                 <div>
-                    <label class="block text-xs text-stone-500 mb-1">Tipe Kamar</label>
-                    <input type="text" name="tipe_kamar" placeholder="Contoh: Deluxe AC" required class="w-full px-3 py-2 rounded-xl border border-cream-200 text-xs">
+                    <h3 class="font-serif text-base font-bold text-stone-900">Tambah Kamar</h3>
+                    <p class="text-xs text-stone-500 mt-1">{{ $kost->nama_kost }} &middot; Lengkapi detail tipe kamar baru.</p>
                 </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="tipe_kamar" class="block text-xs font-semibold text-stone-700 mb-1.5">Nama tipe kamar</label>
+                        <input id="tipe_kamar" type="text" name="tipe_kamar" value="{{ old('tipe_kamar') }}" placeholder="Contoh: Kamar Standar" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-cream-200 text-sm">
+                    </div>
+                    <div>
+                        <label for="ukuran_kamar" class="block text-xs font-semibold text-stone-700 mb-1.5">Ukuran kamar</label>
+                        <input id="ukuran_kamar" type="text" name="ukuran_kamar" value="{{ old('ukuran_kamar') }}" placeholder="Contoh: 12 m²" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-cream-200 text-sm">
+                    </div>
+                    <div>
+                        <label for="harga_sewa" class="block text-xs font-semibold text-stone-700 mb-1.5">Harga sewa per bulan</label>
+                        <div class="flex rounded-xl border border-cream-200 overflow-hidden">
+                            <span class="px-3.5 py-2.5 bg-cream-50 text-sm text-stone-500 border-r border-cream-200">Rp</span>
+                            <input id="harga_sewa" type="number" name="harga_sewa" value="{{ old('harga_sewa') }}" min="0" step="1000" placeholder="0" required
+                                class="w-full px-3.5 py-2.5 text-sm focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="jumlah_kamar" class="block text-xs font-semibold text-stone-700 mb-1.5">Jumlah kamar</label>
+                        <input id="jumlah_kamar" type="number" name="jumlah_kamar" value="{{ old('jumlah_kamar', 1) }}" min="1" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-cream-200 text-sm">
+                    </div>
+                </div>
+
                 <div>
-                    <label class="block text-xs text-stone-500 mb-1">Harga / Bulan (Rp)</label>
-                    <input type="number" name="harga_sewa" required class="w-full px-3 py-2 rounded-xl border border-cream-200 text-xs">
+                    <label for="deskripsi_singkat" class="block text-xs font-semibold text-stone-700 mb-1.5">Deskripsi singkat</label>
+                    <textarea id="deskripsi_singkat" name="deskripsi_singkat" rows="3" maxlength="500" placeholder="Ceritakan detail kamar, seperti kondisi dan fasilitas utama." required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-cream-200 text-sm">{{ old('deskripsi_singkat') }}</textarea>
                 </div>
+
                 <div>
-                    <label class="block text-xs text-stone-500 mb-1">Jumlah Kamar</label>
-                    <input type="number" name="jumlah_kamar" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-cream-200 text-xs">
+                    <span class="block text-xs font-semibold text-stone-700 mb-2">Fasilitas kamar</span>
+                    <div class="flex flex-wrap gap-2">
+                        @php $selectedKamarFasilitas = (array) old('fasilitas_kamar', []); @endphp
+                        @foreach($fasilitasList as $fas)
+                            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-cream-200 bg-white text-xs text-stone-700 cursor-pointer has-[:checked]:border-earth-600 has-[:checked]:bg-cream-100 has-[:checked]:text-earth-700">
+                                <input type="checkbox" name="fasilitas_kamar[]" value="{{ $fas->id_fasilitas }}"
+                                    {{ in_array($fas->id_fasilitas, $selectedKamarFasilitas) ? 'checked' : '' }}
+                                    class="rounded border-cream-300 text-earth-600 focus:ring-earth-600">
+                                {{ $fas->nama_fasilitas }}
+                            </label>
+                        @endforeach
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-xs text-stone-500 mb-1">Tersedia</label>
-                    <input type="number" name="jumlah_tersedia" min="0" value="1" required class="w-full px-3 py-2 rounded-xl border border-cream-200 text-xs">
-                </div>
-                <div class="sm:col-span-4">
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-earth-600 text-white text-xs font-semibold">+ Tambah Kamar</button>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <a href="{{ route('pemilik.kost.edit', $kost->id_kost) }}"
+                        class="px-4 py-2.5 rounded-xl border border-cream-200 text-xs font-semibold text-stone-700 hover:bg-cream-50">
+                        Batal
+                    </a>
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-earth-600 text-white text-xs font-semibold hover:bg-earth-700 transition">
+                        Simpan Kamar
+                    </button>
                 </div>
             </form>
         </div>

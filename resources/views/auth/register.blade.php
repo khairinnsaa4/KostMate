@@ -32,7 +32,7 @@
         <div class="w-full max-w-md">
             <span class="text-[11px] font-bold uppercase tracking-widest text-earth-600">BUAT AKUN BARU</span>
             <h1 class="font-serif text-3xl font-bold text-stone-900 mt-1">Daftar ke KostMate</h1>
-            <p class="text-sm text-stone-500 mt-1 mb-6">Lengkapi data dirimu untuk mulai mencari dan booking kost.</p>
+            <p class="text-sm text-stone-500 mt-1 mb-6">Lengkapi data berikut untuk mulai menggunakan KostMate.</p>
 
             @if($errors->any())
                 <div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-xs">
@@ -44,6 +44,38 @@
 
             <form action="{{ route('register.post') }}" method="POST" class="space-y-4">
                 @csrf
+                <fieldset>
+                    <legend class="block text-xs font-semibold text-stone-700 mb-2">Daftar sebagai</legend>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-cream-200 bg-white text-xs font-medium text-stone-700 cursor-pointer has-[:checked]:border-earth-600 has-[:checked]:bg-cream-50">
+                            <input type="radio" name="peran" value="mahasiswa" required
+                                {{ old('peran', 'mahasiswa') === 'mahasiswa' ? 'checked' : '' }}
+                                class="text-earth-600 focus:ring-earth-600 shrink-0">
+                            <span class="w-9 h-9 rounded-lg bg-cream-100 text-earth-700 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m2.5 9 9.5-5 9.5 5-9.5 5-9.5-5Z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 11.1v4.1c3.2 2.8 7.8 2.8 11 0v-4.1M21.5 9v5"/>
+                                </svg>
+                            </span>
+                            <span>Mahasiswa</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-cream-200 bg-white text-xs font-medium text-stone-700 cursor-pointer has-[:checked]:border-earth-600 has-[:checked]:bg-cream-50">
+                            <input type="radio" name="peran" value="pemilik" required
+                                {{ old('peran') === 'pemilik' ? 'checked' : '' }}
+                                class="text-earth-600 focus:ring-earth-600 shrink-0">
+                            <span class="w-9 h-9 rounded-lg bg-cream-100 text-earth-700 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"/>
+                                </svg>
+                            </span>
+                            <span>Pemilik Kost</span>
+                        </label>
+                    </div>
+                    @error('peran')
+                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </fieldset>
+
                 <div>
                     <label class="block text-xs font-semibold text-stone-700 mb-1">Nama lengkap</label>
                     <input type="text" name="nama" value="{{ old('nama') }}" placeholder="Rina Putri" required

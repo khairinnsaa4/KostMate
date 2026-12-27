@@ -34,6 +34,15 @@
             <h1 class="font-serif text-3xl font-bold text-stone-900 mt-1">Masuk ke KostMate</h1>
             <p class="text-sm text-stone-500 mt-1 mb-7">Masuk untuk mengajukan booking dan mengelola akunmu.</p>
 
+            @if($bookingKamar)
+                <div class="mb-5 p-3.5 rounded-xl bg-cream-100 border border-cream-200">
+                    <p class="text-[11px] font-semibold text-stone-600">Masuk untuk melanjutkan booking</p>
+                    <p class="text-xs font-bold text-stone-800 mt-1">
+                        {{ $bookingKamar->kost->nama_kost }} &middot; {{ $bookingKamar->tipe_kamar }}
+                    </p>
+                </div>
+            @endif
+
             @if($errors->any())
                 <div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-xs">
                     {{ $errors->first() }}

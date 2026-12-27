@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Booking;
+use App\Models\Fasilitas;
 use App\Models\Kamar;
 use App\Models\Kost;
 use App\Models\Pengguna;
@@ -124,15 +125,66 @@ class PemilikCrudTest extends TestCase
             ->from(route('pemilik.kost.edit', $kost->id_kost))
             ->post(route('pemilik.kamar.store', $kost->id_kost), [
                 'tipe_kamar' => 'Deluxe',
+                'ukuran_kamar' => '12 m²',
                 'harga_sewa' => 1500000,
+                'deskripsi_singkat' => 'Kamar nyaman dengan cahaya alami.',
                 'jumlah_kamar' => 2,
-                'jumlah_tersedia' => 2,
-                'fasilitas' => [999999],
+                'fasilitas_kamar' => [999999],
             ])
             ->assertRedirect(route('pemilik.kost.edit', $kost->id_kost))
-            ->assertSessionHasErrors('fasilitas.0');
+            ->assertSessionHasErrors('fasilitas_kamar.0');
 
         $this->assertDatabaseCount('kamar', 1);
+    }
+
+    public function test_owner_can_create_a_room_with_size_description_and_facilities(): void
+    {
+        [$pemilik, $kost] = $this->createKostWithRoom();
+        $ac = Fasilitas::create(['nama_fasilitas' => 'AC']);
+        $mejaBelajar = Fasilitas::create(['nama_fasilitas' => 'Meja Belajar']);
+
+        $this->actingAs($pemilik)
+            ->get(route('pemilik.kost.edit', $kost->id_kost))
+            ->assertOk()
+            ->assertSee('Nama tipe kamar')
+            ->assertSee('Ukuran kamar')
+            ->assertSee('Deskripsi singkat')
+            ->assertSee('Fasilitas kamar')
+            ->assertSee('Simpan Kamar');
+
+        $this->actingAs($pemilik)
+            ->from(route('pemilik.kost.edit', $kost->id_kost))
+            ->post(route('pemilik.kamar.store', $kost->id_kost), [
+                'tipe_kamar' => 'Deluxe',
+                'ukuran_kamar' => '12 m²',
+                'harga_sewa' => 1500000,
+                'deskripsi_singkat' => 'Kamar nyaman dengan cahaya alami.',
+                'jumlah_kamar' => 3,
+                'fasilitas_kamar' => [$ac->id_fasilitas, $mejaBelajar->id_fasilitas],
+            ])
+            ->assertRedirect(route('pemilik.kost.edit', $kost->id_kost))
+            ->assertSessionHas('success', 'Kamar berhasil ditambahkan.');
+
+        $kamar = Kamar::where('id_kost', $kost->id_kost)->where('tipe_kamar', 'Deluxe')->firstOrFail();
+
+        $this->assertDatabaseHas('kamar', [
+            'id_kamar' => $kamar->id_kamar,
+            'ukuran_kamar' => '12 m²',
+            'harga_sewa' => 1500000,
+            'deskripsi_singkat' => 'Kamar nyaman dengan cahaya alami.',
+            'jumlah_kamar' => 3,
+            'jumlah_tersedia' => 3,
+        ]);
+        $this->assertEqualsCanonicalizing(
+            [$ac->id_fasilitas, $mejaBelajar->id_fasilitas],
+            $kamar->fasilitas->pluck('id_fasilitas')->all(),
+        );
+
+        $this->get(route('kost.show', $kost->id_kost))
+            ->assertOk()
+            ->assertSee('12 m²')
+            ->assertSee('Kamar nyaman dengan cahaya alami.')
+            ->assertSee('Meja Belajar');
     }
 
     private function createKostWithRoom(): array

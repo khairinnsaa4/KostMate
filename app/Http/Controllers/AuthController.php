@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Kamar;
 use App\Models\Pengguna;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -9,9 +10,16 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    public function showLogin()
+    public function showLogin(Request $request)
     {
-        return view('auth.login');
+        $bookingKamar = null;
+        $intendedPath = parse_url((string) $request->session()->get('url.intended'), PHP_URL_PATH);
+
+        if (is_string($intendedPath) && preg_match('#/mahasiswa/booking/([0-9]+)$#', $intendedPath, $matches)) {
+            $bookingKamar = Kamar::with('kost')->find($matches[1]);
+        }
+
+        return view('auth.login', compact('bookingKamar'));
     }
 
     public function login(Request $request)
@@ -39,8 +47,8 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return match ($user->peran) {
-            'admin' => redirect()->intended(route('admin.dashboard')),
-            'pemilik' => redirect()->intended(route('pemilik.dashboard')),
+            'admin' => redirect()->route('admin.dashboard'),
+            'pemilik' => redirect()->route('pemilik.dashboard'),
             default => redirect()->intended(route('home')),
         };
     }
@@ -57,20 +65,26 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:pengguna,email'],
             'no_hp' => ['required', 'string', 'max:30'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
+            'peran' => ['required', 'in:mahasiswa,pemilik'],
         ]);
 
         $user = Pengguna::create([
             'nama' => $data['nama'],
             'email' => $data['email'],
             'no_hp' => $data['no_hp'],
-            'peran' => 'mahasiswa',
+            'peran' => $data['peran'],
             'password_hash' => Hash::make($data['password']),
             'status_akun' => 'aktif',
         ]);
 
         Auth::login($user);
+        $request->session()->regenerate();
 
-        return redirect()->route('home')->with('success', 'Selamat datang di KostMate!');
+        if ($user->isPemilik()) {
+            return redirect()->route('pemilik.dashboard')->with('success', 'Akun pemilik berhasil dibuat.');
+        }
+
+        return redirect()->intended(route('home'))->with('success', 'Selamat datang di KostMate!');
     }
 
     public function logout(Request $request)

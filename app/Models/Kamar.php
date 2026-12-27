@@ -12,7 +12,9 @@ class Kamar extends Model
     protected $fillable = [
         'id_kost',
         'tipe_kamar',
+        'ukuran_kamar',
         'harga_sewa',
+        'deskripsi_singkat',
         'jumlah_kamar',
         'jumlah_tersedia',
         'waktu_pembaruan',
